@@ -121,7 +121,401 @@ C(X)=C(Y)
 F(C(X))=F(C(Y)).
 \]
 
-This removes irrelevant representational differences before inference. In the implementation, graph preparation includes deterministic feature handling, canonicalization, adjacency normalization, and consistent tensor ordering.
+The implication above is conditional on a genuine canonical labeling. The
+existing `canonicalize_graph` function instead provides **legacy deterministic
+tensor ordering** (degree, feature norm, original index). It does not produce
+identical tensors for all isomorphic inputs. It remains unchanged to preserve
+model execution, commit-indexed replay, and prepared artifacts. Its hashes are
+representation fingerprints, not complete graph-isomorphism keys.
+
+### Explicit structural equivalence evidence
+
+**Not a Contribution under Apache License 2.0.**
+
+`gnn/functor_gnn/equivalence.py` separates exact isomorphism testing from legacy
+ordering and from molecular behavioral equivalence:
+
+- `find_labeled_graph_isomorphism(left, right)` compares finite, simple,
+  undirected graphs with binary adjacency and exact node/edge tensor labels.
+  It returns a bijection (`mapping[left_index] = right_index`) or `None` after
+  exact rejection. Metadata is not part of this low-level relation.
+- `RestrictedStructuralEquivalence` accepts explicit atom/bond metadata from
+  `build_molecule_graph`, validates it against the tensors, and preserves atom
+  identity, formal charge, aromatic flags, and bond type. Unsupported or
+  inconsistent attributes fail closed. Graph IDs and task labels are not
+  structural labels.
+- Evidence records the rule/version/scope, context, ordered-input SHA-256
+  digests, result, reason, and witness. Its four outcomes are `equivalent`,
+  `not_equivalent`, `unsupported`, and `undetermined`. JSON serialization is
+  available via `to_dict()`. Digests bind the encoded ordered inputs, not
+  equivalence classes; they are not canonical cache keys.
+- `EquivalenceRule` is a protocol for future context-dependent rules.
+  `EquivalenceContext` carries task, projection identity/definition digest,
+  commit, seed, and named conditions. The structural rule records but does not
+  use context to infer behavior. Custom rules need their own validation.
+
+Example (with `gnn/` on the Python import path):
+
+```python
+from functor_gnn.equivalence import EquivalenceContext, RestrictedStructuralEquivalence
+
+evidence = RestrictedStructuralEquivalence().evaluate(
+    left_graph, right_graph,
+    context=EquivalenceContext(task="structural-comparison"),
+)
+# If equivalent, evidence.atom_mapping is an exact label-preserving witness.
+# evidence.prediction_reuse_authorized is always False.
+```
+
+Search uses necessary label/neighborhood invariants followed by exhaustive
+bijection testing, not hash equality or degree heuristics. Worst-case cost is
+exponential; the default 100,000 candidate-assignment budget yields
+`SearchLimitExceeded` at the low level and `undetermined` in rule evidence.
+This is not a scalable canonical-labeling implementation.
+
+The restricted relation does **not** model stereochemistry, isotopes,
+implicit/explicit-H normalization, resonance, tautomers, conformations, or
+chemical transformations. Unknown atom attributes are rejected rather than
+silently dropped. Previously discarded attributes cannot be recovered.
+Tensor-only MoleculeNet graphs are unsupported by this chemistry rule because
+their encodings omit distinctions such as stereochemistry; benchmark loading
+and inference remain available and unchanged.
+
+Structural isomorphism does not establish identical toxicity, solubility, or
+other molecular behavior. Equal toy projection/probe responses do not establish
+it either. No prediction cache is implemented. Structural evidence alone never authorizes
+reuse; the computational verifier below is separate. A reuse policy must validate endpoint/context, complete molecular-state
+representation, projection definition, model commit, preprocessing version,
+randomness, and the scope/provenance of the supporting evidence.
+
+Run local tests with `python3 -m pytest -q gnn/tests gnn/back_gnn`.
+
+### Versioned molecular state and projection policies
+
+**Not a Contribution under Apache License 2.0.**
+
+The optional foundation modules `functor_gnn.molecular_state` and
+`functor_gnn.equivalence_policy` do not participate in inference, training,
+benchmark loading, or prepared-artifact lookup.
+
+**Molecular-state schema 1** is an immutable restricted representation:
+
+- Explicit ordered atoms (symbol, integer formal charge, aromatic flag) and
+  bonds (endpoints and bond type). Protonation is represented only through
+  those explicit atoms, charges, and bonds; no tautomer or protonation-state
+  normalization is inferred.
+- Stereochemistry is either `unknown` or caller-declared `not_applicable`.
+  Specified stereochemistry and isotopes remain unsupported.
+- Optional conformational, environment, interaction/induced-fit, and temporal
+  state references identify externally described states. They do not contain
+  generated coordinates, dynamics, probability distributions, or validation.
+  `None` means unknown, not absence, identity, or a wildcard. Known absence
+  requires a documented reference (for example a namespaced no-target state).
+- Strict `to_dict()/from_dict()` round trips include the schema version; loaders
+  reject unknown versions and fields rather than silently degrading them.
+  Future schema migrations must be explicit and loss-aware. `from_graph()`
+  requires validated restricted chemistry metadata, not tensor-only benchmarks.
+- State digests bind the full serialized representation, including context
+  references. They are not isomorphism-class keys. Atom or bond reordering may
+  change the digest without changing structural equivalence.
+
+**Projection policy schema 1** binds policy ID/version, task, projection
+ID/definition digest, required condition names, and the exact restricted
+structural rule/version. `projection_definition_digest()` hashes every current
+projection descriptor field, including probe weights; it does not replace
+executable-code versioning.
+
+For each source and target computation, `ReuseRequest` requires endpoint,
+projection definition, model commit, seed, preprocessing version, and execution
+version. Execution version should identify numerical backend/determinism
+configuration as well as relevant code. Named conditions use exact strings:
+callers must supply documented units and conventions; no unit conversion,
+physical validation, or tolerance is inferred.
+
+Policy evaluation requires matching computation provenance, all policy-required
+conditions, exact structural isomorphism, and known/equal declared state
+dimensions. Currently no projection may silently ignore a state dimension.
+Nonmatching structure/context yields `denied`; unknown state, missing required
+conditions, or exhausted structural search yields `undetermined`. Passing
+these necessary checks yields only `eligible_for_validation`, **not behavioral
+equivalence or authorization**. Decisions bind policy/state digests, both
+computation requests, reasons, and fresh structural evidence in a JSON-ready
+audit record. Unknown dimensions never become known by matching each other.
+
+```python
+from functor_gnn.molecular_state import MolecularState
+
+state = MolecularState.from_graph(restricted_graph)
+payload = state.to_dict()
+assert MolecularState.from_dict(payload) == state
+# Context is initially unknown; this cannot authorize prediction reuse.
+```
+
+**Evidence required before future chemical-endpoint reuse:**
+
+1. Endpoint-specific validation establishing the proposed relation's
+   applicability domain, conditions, and error/uncertainty bounds. Structural
+   isomorphism or equal toy probe responses are not substitutes.
+2. A trusted, verifiable validation artifact binding policy/relation versions,
+   the source/target states, and complete computation contexts, including any
+   transformations and their applicability. An artifact ID or caller assertion
+   alone is not validation.
+3. Verified source-result integrity and provenance tying the stored result to
+   its state, projection, model commit, preprocessing, execution configuration,
+   and randomness.
+
+These are reported as outstanding requirements, not accepted as caller-settable
+authorization flags. The schema-1 planning decisions still never grant reuse.
+There is no behavioral policy or computational cache; the separate computational verifier below can
+now grant only exact pair-specific inference reuse. Matching opaque
+state references is only a prerequisite for validation, not physical proof.
+Chemical endpoint reuse would still require a trusted domain-validation
+artifact contract and independently validated endpoint policy.
+
+### Pair-specific computational reuse validation
+
+**Not a Contribution under Apache License 2.0.**
+
+`functor_gnn.reuse_validation` provides the first **positive computational-only**
+authorization, without modifying GNN mathematics or implementing a cache.
+It does not authorize chemical, toxicological, or empirical endpoint claims.
+
+#### Mathematical justification and scope
+
+For a permutation matrix $P$, let $X'=PX$, $A'=PAP^T$, and permute both atom
+axes of the bond tensor $E$. A fixed feature projection acts on feature
+channels, so $(PX)D=P(XD)$. Adding self-loops and row normalization commute
+with simultaneous node permutation. The fixed bond-strength contraction and
+elementwise edge scaling therefore give a message matrix $M'=PMP^T$.
+
+Inductively, shared affine maps, pointwise ReLU, and aggregation satisfy
+$H'_k=PH_k$: $M'H'_{k-1}=PMH_{k-1}$, and row-shared bias and activation
+commute with $P$. Finally,
+$\mathbf{1}^T PH_k/n=\mathbf{1}^T H_k/n$, so the mean-pooled classifier
+(or regression head) has identical logits **in exact real arithmetic**.
+Legacy degree/norm/index ordering need not be canonical: it only introduces
+another permutation, which does not invalidate this argument.
+
+This proof applies to the concrete reviewed FunctorGNN operations only.
+It assumes exact preservation of every encoded atom/bond attribute, identical
+weights, feature projection, preprocessing semantics, and evaluation mode.
+It does not establish completeness of the molecular encoding or validity of
+a predicted molecular endpoint.
+
+#### Independently checked artifact and numerical evidence
+
+`build_validation_artifact()` generates schema-1 JSON evidence binding:
+
+- Exact source/target state digests, isomorphism witness, relation/version,
+  policy identity/version/digest, and complete source/target reuse requests.
+- Commit ID, committed-file SHA-256, loaded weight-content identity, and
+  concrete model configuration.
+- Full projection definition digest; reviewed source fingerprints covering
+  inference, preprocessing, model, state, policy, and commit handling; proof,
+  validation, and verifier versions/fingerprints.
+- Concrete CPU environment, Python/PyTorch/NumPy/build/CPU information, runtime
+  settings, float32 dtype, single-thread execution, and deterministic algorithms.
+- Four fresh forward executions (source, target, source, target), raw logit
+  bytes, shapes, and formatted prediction fields.
+
+Deterministic execution of one representation **does not imply bitwise
+equality after permutation**: summation order can change floating-point
+rounding. The artifact records repeated-input reproducibility separately from
+pairwise numerical equality. No tolerance, equal rounded predictions alone,
+or finite probe suite is promoted into a universal numerical theorem.
+
+`authorize_inference_reuse()` independently regenerates and compares the
+entire artifact against the current inputs, committed weights, code, and
+environment, and checks the supplied source prediction against replay.
+It grants only when both representations and their repetitions are
+**bitwise equal**, including the unrounded logits. Model/projection/context/
+version changes, modified evidence or source results, nonfinite output,
+unreviewed semantics, and numerical disagreement deny reuse. The artifact
+must be reverified at the point of use; possession of JSON, a digest, a policy,
+or an isomorphism witness is not authority.
+
+The grant covers only the specified source/target pair's prediction fields
+(`logits/probs/predicted_class`, or ESOL `prediction`), not entire inference
+events, timestamps, run IDs, future commits, other permutations, or other
+machines. Existing structural-policy decisions remain non-authorizing.
+
+The verifier trusts the local interpreter, reviewed code, and immutable inputs
+during checking; it is not a cryptographic remote-attestation scheme or a
+defense against malicious in-process monkeypatches. Source changes require
+explicit review of the proof and an update of the pinned semantics fingerprint
+and validation version. Validation's optional settings context manager changes
+process-global determinism/thread flags and restores them afterward; do not
+run it concurrently with unrelated execution. Model construction preserves
+caller RNG state. No stochastic inference behavior was introduced.
+
+#### Controlled opportunity measurement
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=gnn python3 -m functor_gnn.reuse_benchmark
+```
+
+The benchmark uses the 11 toy molecular graphs, each followed by three seeded
+atom permutations: **44 representations, 11 structural classes, 33 structural
+reuse opportunities (75%)**. One is an identical serialized-state repeat;
+32 are differently ordered state representations. An untrained committed
+13D FunctorGNN (initialization seed 123), permutation seed 2026, and fixed
+`assay_charge` projection make the workload reproducible.
+
+The recorded local legacy-order run authorized **30/44 requests (68.18%)**, or **30/33
+structural opportunities (90.91%)**. Three structurally equivalent pairs
+failed bitwise numerical equality and were denied. Originals alone yielded
+0/11 opportunities. The full local environment and per-pair results are in
+`gnn/benchmarks/reuse_opportunities.json`; numerical counts may differ on
+other environments.
+
+This is deliberately permutation-enriched, **not** an estimate of naturally
+occurring duplicates in real molecular datasets. Pair validation executes both
+representations and currently costs more than direct inference; these are
+opportunity counts, not measured speedups or computational savings. There is
+no prediction cache. The next stage is a separately reviewed way to amortize
+validation while preserving evidence validity, not generalized chemical reuse.
+
+### Canonical execution study: resolving the three legacy failures
+
+**Not a Contribution under Apache License 2.0.**
+
+Reproduce both numerical traces and local timings:
+
+```bash
+PYTHONPATH=gnn python3 -m functor_gnn.reuse_analysis
+PYTHONPATH=gnn python3 -m functor_gnn.reuse_benchmark --execution-order canonical
+```
+
+Full results are recorded in
+`gnn/benchmarks/canonical_execution_study.json`. Historical indices refer to
+the same 44-representation controlled workload, not external chemical data.
+
+| Pair | First aligned numerical difference | Maximum absolute logit difference |
+|---|---|---:|
+| Ethyne 8→9 | Mean pooling: two float32 channels differ | 2.9802322387695312e-8 |
+| Ethanol 24→25 | First shared affine layer: 21 float32 entries differ | 1.4901161193847656e-8 |
+| Ethanol 24→27 | First shared affine layer: 21 float32 entries differ | 1.4901161193847656e-8 |
+
+For all three pairs, projected atom features, normalized adjacency, bond
+attributes, message matrices, and the first aggregate are bitwise identical
+after alignment using an independently checked isomorphism witness. The
+legacy sorter nevertheless produces different **unaligned** tensor orders
+because degree/norm ties use original indices. No atom/bond information was
+lost; no projection, normalization, dtype, weight, or stochastic difference
+was found.
+
+For ethyne, all aligned per-node activations remain bitwise equal through
+both layers. Reordering the final right-hand activations back to the left
+order before mean pooling eliminates the entire discrepancy. The output's
+second logit differs by two float32 ULPs.
+
+There is also a reproducible **within-graph message-dot-product asymmetry**
+in ethyne: its symmetric carbon rows already differ in the first aggregate.
+The two carbon-feature values are 1.2000000476837158 versus
+1.1999999284744263, and the degree-channel values are 2.700000047683716
+versus 2.6999998092651367. The message matrix and input features are
+unchanged by the carbon/hydrogen-exchange automorphism, but finite-precision
+matrix multiplication is not exactly equivariant under that automorphism.
+This propagates into eight distinct channels between the symmetric hydrogen
+embeddings. Both graph representations preserve those values under witness
+alignment; swapping their reduction positions then causes the *inter-input*
+pooling failure. The regression suite isolates this deterministic dot-product
+effect as well as the final pooling effect. No higher precision or tolerance
+was substituted in inference to remove it.
+
+For both ethanol pairs, the first affine layer differs despite bitwise-equal
+aligned aggregate inputs: moving nodes into/out of zero-based batch row 8 (the ninth row) changes the
+local backend's numerical evaluation of `Linear`. Restoring aggregate row
+order **before** the same affine operation gives exact left-hand results.
+An isolated nine-identical-row input to that affine layer reproduces ten
+differing float32 outputs between rows 0 and 8 (maximum difference
+5.960464477539063e-8). This local CPU/backend row-position effect is consistent
+with different bulk/tail kernel arithmetic; the exact machine-instruction
+sequence has not been established. It is not a graph-feature discrepancy or
+randomness. Each ethanol pair also has an independently isolated pooling-order
+effect. Counterfactual second-layer aggregation with hidden values held fixed
+has no difference in these three cases, so the trace does not misattribute
+inherited affine error to neighbor accumulation. Each ethanol logit difference
+is one float32 ULP. Backend-specific traces are not universal numeric goldens.
+
+#### Separate, opt-in canonical execution
+
+`canonical_execution_graph()` sorts **full feature labels**, then exhaustively
+minimizes the full labeled adjacency (including every bond channel) within
+equal-feature blocks. Thus isomorphic inputs get identical tensors, including
+the same row/column order and accumulation order. Automorphisms may yield
+different witness permutations but not different resulting tensors. Signed
+zeros are distinguished too.
+
+This is exact labeled canonicalization, not the legacy degree/norm heuristic.
+Its factorial search is intentionally limited to 100,000 candidate orders,
+checked before enumeration. Exceeding the budget fails closed; there is no
+heuristic fallback or relaxed verification. It is unsuitable for large
+symmetric graphs without a more scalable, independently verified labeler.
+
+The model equations, weights, precision, bond strengths, mean pooling, and
+activation functions are unchanged. CLI inference, prepared artifacts, and
+legacy replay still use their original order by default. Opt-in validation
+uses `execution_order="canonical"` with preprocessing identity
+`canonical-labeled-order-v1` on **both** reuse requests. Artifacts explicitly
+bind the order mode; the validation version is now
+`exact-isomorphism-cpu-replay-v2`, with updated reviewed-source fingerprints.
+Old validation versions and cross-mode evidence are rejected.
+
+This is mathematically equivalent execution, **not a promise of the old
+representation's original floating-point output**. A legacy result cannot be
+silently relabeled as canonical. It must be recomputed/revalidated under the
+new execution identity. Neither mode changes existing structural-policy gates
+or claims molecular behavioral equivalence.
+
+In the new local controlled run, canonical execution gives **33/33 verified
+structural opportunities**, up from 30/33. This is **33/44 requests (75%)**
+rather than 30/44 (68.18%), with **zero** bitwise mismatches. All traced stages
+of each formerly failing pair are now identical even without row alignment.
+This remains an enriched toy benchmark, not real-world duplicate prevalence.
+
+#### Runtime accounting: opportunity is not a realized speedup
+
+Warm, single-thread float32 CPU medians for the nine-atom ethanol case
+(seven samples; forward batches of 100; no disk/logging in forward timing):
+
+| Component | Local measured cost |
+|---|---:|
+| Prepared canonical GNN forward | 38.28 microseconds |
+| Prepared legacy GNN forward | 38.03 microseconds |
+| Legacy graph construction/preparation + forward | 240.76 microseconds |
+| Exact canonical graph construction/preparation | 5.429 milliseconds |
+| Artifact creation (four forwards plus checks) | 24.084 milliseconds |
+| Independent authorization (four more forwards plus checks) | 24.320 milliseconds |
+| Creation + authorization | 48.404 milliseconds |
+
+For prospective amortization only, a synthetic dictionary access with an
+already computed key took about 27 nanoseconds. This is **not** a measured
+valid cache hit: it excludes canonicalization, key construction, applicability
+and evidence-invalidation checks, locking, persistence, and serialization.
+No molecular predictions are cached by the microprobe.
+
+Let `V` be creation+verification cost, `F` a prepared forward, and `H` the
+cost of a hypothetical subsequently authorized hit. Net savings after `N`
+such hits would be `N*(F-H)-V`; break-even requires `F>H` and
+`N>V/(F-H)`. Using only the optimistic 27-nanosecond lookup lower bound gives
+about **1,266 subsequent prepared hits per validated pair** to amortize setup.
+This is an optimistic bound, not an implemented safe-hit path or a speedup
+claim. Actual applicability/invalidation work raises that requirement.
+
+For raw, unprepared requests, even the optimistic hit lower bound
+(canonical preparation + lookup) is about **22.6 times slower** than legacy
+preparation+inference here. With current full authorization on every call
+there are no runtime savings at all. Even though an ideal zero-overhead
+44-request/11-class workload would avoid 75% of forwards (4x forward-only
+upper bound), actual validation and canonicalization dominate this tiny GNN.
+
+Next work should target scalable exact labeling/prepared-frame amortization
+and a separately reviewed evidence-lifecycle/cheap-invalidation contract,
+before enabling any prediction cache. No general cache or chemical
+behavioral-equivalence rule has been implemented.
 
 ### Commit-indexed model state
 
@@ -267,7 +661,7 @@ f_v=
 | Cycle \(C_n\) | 1 | Every node has degree 2 |
 | Tree | 0 | A nontrivial finite tree has leaves |
 
-The deterministic structural features support the canonicalization demonstration: isomorphic inputs represented consistently yield the same feature construction.
+The structural features are permutation-equivariant, but their degree/norm ties do not supply a graph-canonical node order. Use exact labeled-graph comparison for structural equivalence.
 
 ### Restricted chemistry task
 

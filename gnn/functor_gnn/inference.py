@@ -1,6 +1,11 @@
 """
 Commit-indexed, projection-aware inference engine.
 
+The historical C notation below denotes legacy deterministic tensor ordering,
+not a proven canonical representative of an isomorphism class. Structural
+equivalence evidence lives separately in equivalence.py and is not used to
+authorize prediction reuse. Execution and replay semantics are unchanged.
+
 Implements the demo's commit-indexed replay path:
 
     F̃(c, G, ω, p) = S(π(c), C(P_p(G)), ω)
@@ -10,7 +15,7 @@ inference is:
     1. Load weights via  π(c)      — CommitStore.load_into
     2. Fix randomness via seed ω   — torch.manual_seed
     3. Apply projection lens P_p(G) — deterministic feature weighting
-    4. Canonicalize graph  C(G)    — canonicalize_graph
+    4. Legacy tensor order C(G)   — canonicalize_graph
     5. Normalise adjacency
     6. Forward pass  S(π(c), C(P_p(G)), ω)
 
@@ -102,7 +107,7 @@ def run_inference(
     x, adj = graph["x"], graph["adj"]
     x = apply_projection_features(x, proj)
 
-    # Step 4 — canonicalize: C(G)
+    # Step 4 — legacy deterministic ordering (not an isomorphism test)
     edge_attr = graph.get("edge_attr")
     x_c, adj_c, perm = canonicalize_graph(x, adj)
     edge_attr_c = (

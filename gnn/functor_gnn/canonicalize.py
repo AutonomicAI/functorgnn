@@ -1,21 +1,15 @@
 """
-Graph canonicalization: C(X)
+Legacy deterministic tensor ordering (historically named canonicalization).
 
-Implements Definition 2 & 3 from FunctorModelBrief:
-    X ~ Y  ⟺  S(X) ≅ S(Y)          (structural equivalence)
-    C(X) ∈ [X]_~                    (canonical representative)
+Nodes are sorted by descending degree, descending feature L2 norm, then
+original index. This is reproducible for a fixed representation, NOT a
+canonical labeling algorithm: isomorphic labeled graphs can yield different
+ordered tensors, even when their feature norms agree.
 
-We reorder nodes into a deterministic canonical form so that the Functor
-GNN satisfies F(X) = F(C(X)) — Theorem 1 from the brief.
-
-Sort key (primary→secondary→tertiary):
-    1. Degree           (descending)   — structural signature
-    2. Feature L2-norm  (descending)   — breaks degree ties
-    3. Original index   (ascending)    — final tiebreaker for full determinism
-
-Because node features are derived from graph structure (see dataset.py),
-structurally isomorphic graphs produce identical canonical feature matrices,
-confirming C(X) is a valid canonical representative.
+Kept unchanged for model, replay, and prepared-artifact compatibility. Do not
+use equality/inequality of these ordered tensors or their hashes as a complete
+isomorphism test or as evidence of molecular behavioral equivalence.
+See functor_gnn.equivalence for exact labeled-graph comparison.
 """
 
 import torch
@@ -26,7 +20,7 @@ def canonicalize_graph(
     adj: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """
-    Return (x_canonical, adj_canonical, permutation).
+    Return legacy ordered (x, adj, permutation), not an isomorphism key.
 
     x   : (N, F)  node features
     adj : (N, N)  binary undirected adjacency matrix

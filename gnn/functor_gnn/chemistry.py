@@ -12,7 +12,10 @@ Bonds:
 
 It is not a production cheminformatics toolkit. In particular, it does not
 parse SMILES, infer valence, add implicit hydrogens, or validate chemistry
-beyond the explicit domain constraints below.
+beyond the explicit domain constraints below. Stereochemistry, isotopes, and
+other unencoded atom attributes are unsupported and must not be silently
+discarded. Structural equivalence in this subset says nothing about toxicity
+or other context-dependent endpoints.
 """
 
 from __future__ import annotations
@@ -120,6 +123,16 @@ def build_molecule_graph(
     atom_specs: list[dict] = []
     for atom in atoms:
         spec = {"symbol": atom} if isinstance(atom, str) else dict(atom)
+        unknown = set(spec) - {"symbol", "formal_charge", "aromatic"}
+        if unknown:
+            raise ValueError(
+                f"Unsupported atom attributes (including stereochemistry): {sorted(unknown)}"
+            )
+        charge = spec.get("formal_charge", 0)
+        if isinstance(charge, bool) or not isinstance(charge, int):
+            raise ValueError("formal_charge must be an integer.")
+        if not isinstance(spec.get("aromatic", False), bool):
+            raise ValueError("aromatic must be a boolean.")
         symbol = spec.get("symbol")
         formal_charge = int(spec.get("formal_charge", 0))
         aromatic = bool(spec.get("aromatic", False))
@@ -143,8 +156,8 @@ def build_molecule_graph(
     bond_records: list[tuple[int, int, str]] = []
 
     for i, j, bond_type in bonds:
-        i = int(i)
-        j = int(j)
+        if any(isinstance(v, bool) or not isinstance(v, int) for v in (i, j)):
+            raise ValueError("Bond indices must be integers.")
         _require_supported_bond(bond_type)
         if not (0 <= i < n and 0 <= j < n):
             raise ValueError(

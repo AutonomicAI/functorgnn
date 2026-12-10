@@ -4,7 +4,9 @@ Toy projection contexts for projection-aware inference.
 A Projection is a small, deterministic lens over graph features. It is not a
 chemistry assay model: the weights below are hand-written probes that let the
 CLI demonstrate how the same (graph, commit, seed) can be interpreted under
-multiple assay/reference-frame contexts.
+multiple assay/reference-frame contexts. Equal probe responses or feature
+projections do not establish structural isomorphism or validated equivalence
+of molecular behavior; these probes do not authorize cached prediction reuse.
 """
 
 from __future__ import annotations

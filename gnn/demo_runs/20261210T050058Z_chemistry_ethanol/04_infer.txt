@@ -1,0 +1,24 @@
+
+[infer] Result:
+{
+  "run_id": "2e5c1e0b",
+  "commit_id": "2a28dabf6e1b203e",
+  "seed": 42,
+  "graph_id": "ethanol",
+  "task": "contains_hetero_atom",
+  "projection_id": "default",
+  "projection_description": null,
+  "assay_context": null,
+  "projection_feature_weights_hash": null,
+  "projection_response": 0.3805983,
+  "timestamp": "2026-12-10T05:01:03.480903+00:00",
+  "predicted_class": 1,
+  "probs": [
+    0.09775329,
+    0.90224671
+  ],
+  "logits": [
+    -1.13750315,
+    1.08493817
+  ]
+}

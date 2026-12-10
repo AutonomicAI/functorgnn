@@ -1,0 +1,246 @@
+{
+  "benchmark_version": "controlled-toy-permutations-v1",
+  "scope": "deliberately-permutation-enriched-not-real-world-prevalence",
+  "dataset": "11 restricted toy molecular graphs",
+  "model": "untrained FunctorGNN",
+  "initialization_seed": 123,
+  "permutation_seed": 2026,
+  "execution_environment": {
+    "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "torch": "2.9.1",
+    "numpy": "2.3.4",
+    "build": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 201703\n  - clang 15.0.0\n  - OpenMP 201811\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: DEFAULT\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=5811a8d7da873dd699ff6687092c225caffcf1bb, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_XNNPACK -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.9.1, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n",
+    "threads": 1,
+    "interop_threads": 12,
+    "deterministic": true,
+    "device": "cpu",
+    "dtype": "float32",
+    "cpu_capability": "DEFAULT",
+    "processor": "arm",
+    "byteorder": "little",
+    "runtime_environment": {},
+    "mkldnn": true,
+    "mkldnn_deterministic": false,
+    "matmul_precision": "highest"
+  },
+  "model_config": {
+    "in_dim": 13,
+    "hidden_dim": 32,
+    "num_classes": 2,
+    "num_layers": 2
+  },
+  "projection_id": "assay_charge",
+  "projection_digest": "3f8556abff1e9b13c5888d47cfdcdccb8327cda12747807f7c45a50c08e8b3d3",
+  "permutations_per_original": 3,
+  "representations": 44,
+  "structural_classes": 11,
+  "structural_opportunities": 33,
+  "identical_state_repeats": 1,
+  "reordered_state_opportunities": 32,
+  "authorized_opportunities": 30,
+  "numerical_mismatches": 3,
+  "structural_opportunity_fraction": 0.75,
+  "authorized_opportunity_fraction": 0.6818181818181818,
+  "pairs": [
+    {
+      "source_index": 0,
+      "target_index": 1,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 0,
+      "target_index": 2,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 0,
+      "target_index": 3,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 4,
+      "target_index": 5,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 4,
+      "target_index": 6,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 4,
+      "target_index": 7,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 8,
+      "target_index": 9,
+      "authorized": false,
+      "pair_bitwise_equal": false
+    },
+    {
+      "source_index": 8,
+      "target_index": 10,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 8,
+      "target_index": 11,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 12,
+      "target_index": 13,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 12,
+      "target_index": 14,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 12,
+      "target_index": 15,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 16,
+      "target_index": 17,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 16,
+      "target_index": 18,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 16,
+      "target_index": 19,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 20,
+      "target_index": 21,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 20,
+      "target_index": 22,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 20,
+      "target_index": 23,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 24,
+      "target_index": 25,
+      "authorized": false,
+      "pair_bitwise_equal": false
+    },
+    {
+      "source_index": 24,
+      "target_index": 26,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 24,
+      "target_index": 27,
+      "authorized": false,
+      "pair_bitwise_equal": false
+    },
+    {
+      "source_index": 28,
+      "target_index": 29,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 28,
+      "target_index": 30,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 28,
+      "target_index": 31,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 32,
+      "target_index": 33,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 32,
+      "target_index": 34,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 32,
+      "target_index": 35,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 36,
+      "target_index": 37,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 36,
+      "target_index": 38,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 36,
+      "target_index": 39,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 40,
+      "target_index": 41,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 40,
+      "target_index": 42,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    },
+    {
+      "source_index": 40,
+      "target_index": 43,
+      "authorized": true,
+      "pair_bitwise_equal": true
+    }
+  ]
+}
