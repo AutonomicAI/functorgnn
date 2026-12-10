@@ -1,0 +1,112 @@
+{
+  "benchmark_version": "certified-result-store-v1",
+  "environment": {
+    "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "torch": "2.9.1",
+    "numpy": "2.3.4",
+    "build": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 201703\n  - clang 15.0.0\n  - OpenMP 201811\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: DEFAULT\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=5811a8d7da873dd699ff6687092c225caffcf1bb, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_XNNPACK -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.9.1, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n",
+    "threads": 1,
+    "interop_threads": 12,
+    "deterministic": true,
+    "device": "cpu",
+    "dtype": "float32",
+    "cpu_capability": "DEFAULT",
+    "processor": "arm",
+    "byteorder": "little",
+    "runtime_environment": {},
+    "mkldnn": true,
+    "mkldnn_deterministic": false,
+    "matmul_precision": "highest"
+  },
+  "initialization_seed": 123,
+  "permutation_seed": 2026,
+  "representations": 44,
+  "classes": 11,
+  "admitted_unique_states": 42,
+  "records_sha256": 11,
+  "records_hmac": 11,
+  "warm_hits": 44,
+  "offline_ns": {
+    "certification": 574373917,
+    "save_reload_activation": 313004750,
+    "population_both_modes": 24756292,
+    "total": 912134959
+  },
+  "warm_cost_ns": {
+    "actual_disk_hit": 326758.34,
+    "full_verification_hit": 373645.84,
+    "hmac_disk_hit": 323510.0,
+    "certified_storage_miss": 271187.5,
+    "read_and_json_parse_only": 37465.0,
+    "exact_record_verification_only": 4786.68,
+    "full_hash_provenance_verification_only": 46409.18,
+    "pre_or_post_invalidation_guard": 109706.68,
+    "atomic_populate_with_fsync": 730055.3333333334,
+    "prepared_gnn_evaluation": 46199.16,
+    "delayed_same_gnn_evaluation": 15110792.0,
+    "corrupted_record_rejection": 617000.0,
+    "stale_evidence_rejection": 516716.6,
+    "context_rejection": 264379.16,
+    "first_file_invalidation_detection": 88958,
+    "expired_lease_rejection": 22503.34
+  },
+  "streams": {
+    "prepared_uncached_ns": 3796708,
+    "prepared_cold_cache": {
+      "hit": 33,
+      "miss": 11,
+      "evaluations": 11,
+      "fills": 11,
+      "elapsed_ns": 60252291
+    },
+    "delayed_uncached_ns": 620264834,
+    "delayed_cold_cache": {
+      "hit": 33,
+      "miss": 11,
+      "evaluations": 11,
+      "fills": 11,
+      "elapsed_ns": 253278542
+    },
+    "populated_warm_cache_ns": 57275333
+  },
+  "economics": {
+    "prepared": {
+      "evaluation_ns": 46199.16,
+      "guarded_lookup_ns": 326758.34,
+      "per_hit_savings_ns": -280559.18000000005,
+      "setup_ns": 912134959,
+      "minimum_hits_for_positive_savings": null
+    },
+    "latency_only_simulation": {
+      "evaluation_ns": 15110792.0,
+      "guarded_lookup_ns": 326758.34,
+      "per_hit_savings_ns": 14784033.66,
+      "setup_ns": 912134959,
+      "minimum_hits_for_positive_savings": 62
+    },
+    "charging_offline_delays": {
+      "evaluation_ns": 15110792.0,
+      "guarded_lookup_ns": 326758.34,
+      "per_hit_savings_ns": 14784033.66,
+      "setup_ns": 8745723235.8,
+      "minimum_hits_for_positive_savings": 592
+    }
+  },
+  "offline_reduction_investigation": {
+    "current_replay_evaluations": 520,
+    "duplicate_attempts": 2,
+    "exact_dedup_replay_evaluations": 504,
+    "potential_replays_saved_by_exact_dedup": 16,
+    "exact_unique_execution_frames": 11,
+    "representative_frame_protocol_potential_replays": 132,
+    "current_canonicalizations_per_new_pair": 8,
+    "independent_phase_preparation_lower_bound_per_pair": 4,
+    "status": "Neither replay nor preprocessing checks were removed. Exact dedup needs live binding checks; phase-local immutable prepared frames need a separately reviewed verifier version. A future representative-frame certificate could replay only unique frames while independently re-deriving and comparing every member input byte/layout/context; this is NOT an implemented substitute for current per-member replay. Authenticating a file is not a substitute for independent numerical replay."
+  },
+  "simulated_delay_seconds": 0.01,
+  "measured_incremental_delay_ns": 15064592.84,
+  "method": "Offline single run; warm median of 7 batches (default 50 operations). Cold streams measured once; no timing assertions in tests.",
+  "limitations": "No chemical simulation: delay + unchanged certified GNN outputs only. Prepared frames/state construction excluded from steady-state costs for both baselines. Warm filesystem, local atomic files, process-serialized operations, no evictions. Full exact state and pre/post live guards precede/follow result I/O. Offline delay extrapolation charges the measured incremental wrapper latency, not merely the requested sleep (OS scheduling can overshoot). SHA-only is not writer authentication; HMAC key here is a public benchmark fixture. Do not transfer these certificates or measured costs to an actual molecular evaluator."
+}

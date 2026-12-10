@@ -507,15 +507,380 @@ claim. Actual applicability/invalidation work raises that requirement.
 
 For raw, unprepared requests, even the optimistic hit lower bound
 (canonical preparation + lookup) is about **22.6 times slower** than legacy
-preparation+inference here. With current full authorization on every call
+preparation+inference here. With standalone replay-based authorization on every call
 there are no runtime savings at all. Even though an ideal zero-overhead
 44-request/11-class workload would avoid 75% of forwards (4x forward-only
 upper bound), actual validation and canonicalization dominate this tiny GNN.
 
-Next work should target scalable exact labeling/prepared-frame amortization
-and a separately reviewed evidence-lifecycle/cheap-invalidation contract,
-before enabling any prediction cache. No general cache or chemical
+That study motivated the offline registry and guarded membership lookup below;
+scalable exact labeling and a result-integrity/invalidation lifecycle remain
+necessary before enabling a prediction cache. No general cache or chemical
 behavioral-equivalence rule has been implemented.
+
+### Offline equivalence registry and guarded runtime lookup
+
+**Not a Contribution under Apache License 2.0.**
+
+`functor_gnn.equivalence_registry` separates offline certification from runtime
+membership checks. Registry schema **1** stores a scope manifest, concrete
+execution binding, structural representatives, full admitted molecular states,
+and independently checked versioned validation artifacts. Class IDs are local
+representative/scope identities, not canonical chemical identifiers.
+
+**Offline admission and loading**
+- `certify(state)` uses an invariant candidate index, then exact structural and
+  context verification. Each admission constructs a canonical pair artifact
+  and independently replays it through the existing verifier: eight forwards
+  in total. A class representative also needs verified self-evidence.
+- Canonicalization remains offline, with the existing fail-closed search
+  budget. No model equations, weights, precision, or legacy inference defaults
+  were changed.
+- `save(path)` writes an atomic JSON snapshot. `load_verified(path, **scope)`
+  treats disk contents as untrusted and independently replays **every**
+  persisted admission (four forwards per member). No serialized
+  `verified=True` flag is trusted. Versions, scope, evidence, representative
+  consistency, and duplicate equivalent classes are checked.
+- Snapshots contain raw/rounded replay outputs **as evidence**, not as a
+  prediction-cache API. Runtime decisions do not return predictions or certify
+  the integrity of an arbitrary separately stored result.
+
+**Two indexes, neither an authority**
+- A three-round labeled neighbor-refinement fingerprint
+  (`wl-3-restricted-v1`) selects structural candidates. It includes supported
+  atom identity, charge, aromaticity, degrees, and bond types. Work scales
+  with graph size, neighbor sorting, and final color sorting, not enumeration
+  of vertex permutations. Fingerprint buckets use ordinary dictionary lookup.
+- A genuine refinement collision—one six-carbon cycle versus two disjoint
+  three-carbon cycles—is covered by tests. Exact isomorphism rejects the
+  collision; the graphs remain separate classes. Fingerprint matches never
+  establish structural equivalence or numerical admission.
+- The hot membership index uses the full immutable state representation,
+  including molecular context. Its hash only selects a bucket; **full state
+  equality** against an independently admitted member is required. Forced
+  membership-hash collisions are tested too. Python hashes are rebuilt on
+  load, not persisted as identities.
+
+**Runtime sessions**
+`open_runtime()` checks the bound committed-file hash, reviewed semantics,
+verifier versions/source, and concrete execution environment, then seals an
+admitted-state snapshot. Each `lookup()` checks:
+1. Exact model-commit/request, projection definition, policy, preprocessing and
+   execution versions, task, seed, and named conditions.
+2. Live CPU execution settings and deterministic float32 probes for common
+   denormal/rounding-mode changes.
+3. Device/inode/size/mtime/ctime change stamps for bound package sources,
+   committed weights, and the loaded registry file.
+4. Full state equality against a certified member, not its fingerprint.
+
+Known-member lookup does **no canonicalization, graph construction, exact
+isomorphism search, or GNN forward**. Its decision identifies the class,
+representative, evidence digest, and complete session-binding digest; it
+authorizes only that admitted representation's canonical computation. It is
+not a permission to reuse arbitrary results under the same class ID.
+
+Unseen representations are never automatically admitted. Candidate matches
+undergo exact structural/context checks and return `needs_certification`,
+not authorization—even when isomorphic. Misses, unsupported chemistry,
+unknown context, search exhaustion, and oversized candidate buckets fail
+closed. Unknown-candidate processing is bounded but can be much slower than
+a hot hit; exact search is still worst-case exponential. There are at most
+64 runtime candidates and 100,000 candidate assignments per exact check.
+
+An observed file/environment change permanently invalidates the session;
+restoring flags does not silently revive it. Reopen/reverify to obtain a new
+session. Runtime snapshots do not automatically gain later offline admissions.
+State conditions remain exact strings: no unit conversion, chemistry inference,
+or biological validity is implied.
+
+The change-stamp optimization assumes trusted local filesystem metadata and
+trusted in-process code. It is not cryptographic remote attestation, protection
+against malicious monkeypatching, or support for concurrent mutation of bound
+files/global execution settings during a lookup. Guard probes do not claim to
+enumerate every possible hidden backend condition.
+
+Example lifecycle (all inputs use the same canonical scope):
+
+```python
+from functor_gnn.equivalence_registry import EquivalenceRegistry
+
+registry = EquivalenceRegistry(**scope)  # policy, canonical request,
+# projection, CommitStore, and exact model_config
+registry.certify(representative)
+registry.certify(reordered_state)       # expensive offline stage
+registry.save("equivalence-registry.json")
+
+verified = EquivalenceRegistry.load_verified("equivalence-registry.json", **scope)
+session = verified.open_runtime()
+decision = session.lookup(
+    reordered_state, request=scope["request"],
+    policy=scope["policy"], projection=scope["projection"],
+)
+assert decision.prediction_reuse_authorized
+# This returns evidence references, NOT a cached prediction.
+```
+
+#### Measured offline versus runtime costs
+
+Reproduce with:
+`PYTHONPATH=gnn python3 -m functor_gnn.registry_benchmark`.
+Full environment, per-admission timings, counts, and formulas are recorded in
+`gnn/benchmarks/registry_costs.json`. This remains the deliberately enriched
+44-representation toy workload: **11 classes, 42 unique admitted states,
+44/44 successful known-state decisions**, and **33 duplicate-representation
+opportunities**. Successful membership checks include class representatives;
+they are not 44 actual cache hits. Unseen isomorphic input returns
+`needs_certification`.
+
+| Offline work (one observed run) | Cost |
+|---|---:|
+| 44 certification attempts, including repeated representations | 635.93 ms |
+| Save snapshot | 28.74 ms |
+| Reload and independently verify 42 unique admissions | 268.52 ms |
+| Activate guarded runtime session | 20.80 ms |
+| Total cold lifecycle | 953.99 ms |
+
+| Warm runtime operation (ethanol case, median of seven batches) | Cost |
+|---|---:|
+| Known-member lookup, including environment/file/scope/native-mode guards | 120.68 microseconds |
+| Unknown isomorphic candidate check (not authorization) | 1.493 ms |
+| Non-equivalent miss | 213.70 microseconds |
+| Candidate fingerprint only | 96.70 microseconds |
+| Prepared canonical GNN forward | 37.13 microseconds |
+| Raw canonical graph preparation + forward | 5.462 ms |
+
+Known lookup timing includes real guards and exact membership equality—not the
+earlier synthetic 27-nanosecond dictionary probe. Input parsing/state creation,
+future result retrieval and result-integrity checks, miss certification, and
+invalidation-triggered reloads are excluded. Offline costs are single observed
+runs; runtime uses warm medians, not a latency bound or production scale test.
+The snapshot is 268,962 bytes and duplicates evidence
+metadata; storage is not yet optimized.
+
+#### Break-even accounting, including expensive offline replays
+
+With setup cost `S`, evaluation cost `F`, and guarded lookup cost `H`,
+strict positive net savings require `N*(F-H)>S`. If `F<=H`, no number of
+hits amortizes setup.
+
+- **Prepared current GNN:** no break-even; guarded lookup costs more than its
+  tiny forward. A registry is not inherently faster than computation.
+- **Raw canonical current GNN:** 179
+  subsequent admitted hits across the registry amortize the measured cold
+  lifecycle, under the exclusions above. This comparison preserves canonical
+  execution semantics. Legacy preparation+forward is measured separately as
+  a cost reference, not a bitwise-interchangeable baseline.
+- **Simulated one-second molecular evaluation:** purely an economic scenario,
+  not an implemented/validated evaluator. Charging the *same offline replay
+  protocol* one second per evaluation is essential: 44 attempts × 8 replays
+  plus 42 persisted admissions × 4 reload replays = **520 evaluations**.
+  Conservatively retaining all measured GNN setup overhead gives about
+  520.954 seconds of simulated
+  setup, requiring **522**
+  subsequent admitted hits for positive savings.
+- A single incremental member requires eight expensive replay evaluations,
+  plus measured admission/session overhead in this scenario: **9**
+  subsequent hits to amortize it. This must not be confused with paying GNN
+  certification costs once and then claiming authorization for another
+  expensive evaluator.
+
+That registry study introduced no result store or biological validation.
+The narrowly scoped experimental result store below now implements guarded
+leases and evidence-bound integrity. A real expensive evaluator still requires
+its own relation/proof, evidence, applicability domain, environment binding,
+and numerical validation. Unseen-representation certification, scalable
+offline labeling, and large/adversarial index benchmarks remain open work.
+
+### Experimental certified result store: actual reuse, not just membership
+
+**Not a Contribution under Apache License 2.0.**
+
+`functor_gnn.certified_results` adds an opt-in local result store for the
+existing independently certified canonical GNN computations only. It is not
+a general callable cache, a chemistry equivalence rule, or part of default
+CLI inference. No GNN equations, precision, randomness, or legacy replay
+semantics were changed.
+
+#### Lease, provenance, and integrity contracts
+
+An `ExecutionLease` has frozen version, binding digest, and result-verifier
+source identity. Its verified registry session carries a sealed copy of model
+commit/configuration, projection definition, preprocessing and execution
+versions, endpoint/seed/conditions, execution environment, numerical-mode
+probes, admitted molecular states/contexts, and evidence. Caller request
+objects are defensively copied per operation; there is no implicit switch
+to a new model head, projection, or mutable context.
+
+Every read/write uses exact admitted membership and **pre/post** live guards.
+The post guard avoids repeating graph membership checks, source hashing, or
+numerical replay. It rechecks source/weight/registry file stamps, live CPU
+execution settings, and numerical modes before releasing a result. Observed
+invalidation is permanent. A stale or invalidated operation returns **no
+payload**. No batched skip of per-operation guards was introduced.
+
+Cooperating store operations and revocation serialize through a process-wide
+reentrant lock. Reads return verified snapshots; writes use fsync plus atomic
+replacement. Simultaneous valid writes are deterministic, and readers see
+complete records, not partially written JSON. Tests cover multiple store
+handles, concurrent reads/writes, revocation ordering, external mutation
+during I/O, and failed atomic replacement. This is correctness-oriented
+serialization, not a parallel-throughput optimization.
+
+Result schema **1** records:
+- Representative/class identities, full lease binding, source-evidence digest,
+  result-verifier digest, and versioned computation provenance.
+- Actual raw float32 logit bytes/shape and the original formatted prediction
+  fields from independently replayed evidence.
+- SHA-256 hashes over the payload and provenance-containing body.
+- Optional HMAC-SHA256 over the versioned envelope, using an externally
+  supplied key that is never persisted in a result record.
+
+**Hashes are not authenticated evidence.** They detect accidental corruption,
+but an attacker can recompute them. A result must also exactly match the
+trusted evidence-derived provenance and payload; a self-declared checksum
+cannot authorize it. Optional HMAC authenticates key-holder content, **not**
+mathematical, biological, or toxicological truth. Even a correctly MACed
+wrong prediction is rejected against replay evidence. HMAC does not replace
+registry verification; key rotation/downgrade mismatches deny reuse. It does
+not provide confidentiality, third-party signatures, or replay freshness
+outside this immutable computation scope.
+
+The warm fast path compares **every byte** of the disk record with a sealed,
+evidence-derived expected record (including its hashes/MAC), not merely a
+fingerprint or digest. This is exact equality, not relaxed verification.
+Alternate valid JSON formatting uses the full hash/provenance/HMAC verifier.
+Disk is read and parsed on every hit; deleting or corrupting a warm file is
+not hidden by an in-memory result cache. Malformed, oversized, duplicate-key,
+wrong-version, corrupted, and stale records fail closed. Tests compare the
+fast and full verifiers, including recomputed checksums and forged valid MACs.
+
+#### Narrow API and limits
+
+```python
+from functor_gnn.certified_results import ExecutionLease, CertifiedResultStore
+
+lease = ExecutionLease.open(verified_registry.open_runtime())
+results = CertifiedResultStore("experimental-results", lease)
+# Optional authentication_key=external_secret_bytes (at least 32 bytes).
+results.put_certified(representative, **runtime_scope)
+outcome = results.get(certified_reordering, **runtime_scope)
+assert outcome.status == "hit"
+prediction = outcome.payload["prediction"]
+```
+
+`runtime_scope` supplies the exact request, policy, and projection.
+`put_certified` populates only from already replayed computations;
+`put_result` accepts a newly evaluated result only if its full payload exactly
+equals that evidence. A miss never automatically evaluates or certifies
+anything. Unseen isomorphic representations still need offline admission.
+Fingerprint matches, class-ID assertions, structural similarity, or a cached
+decision flag alone cannot retrieve results.
+
+The lease is a local-process contract, not a mechanism for freezing arbitrary
+external programs or malicious framework setters. Uncoordinated persistent
+file/environment changes are detected by pre/post guards; arbitrary transient
+changes wholly between observations, hostile filesystem metadata, and
+malicious in-process mutation remain outside the trusted execution boundary.
+Returned values are snapshots bound to their provenance, not indefinite
+capabilities after revocation. No cross-process revocation service, eviction,
+TTL, encryption, key-management service, durable transaction log, or protection
+against storage exhaustion is provided. Atomic replacement is not a claim of
+power-loss durability for the containing directory.
+
+#### Measured actual effectivity
+
+Reproduce:
+`PYTHONPATH=gnn python3 -m functor_gnn.result_benchmark`.
+
+Results, environment, methodology, and formulas are recorded in
+`gnn/benchmarks/result_store_costs.json`. The 44 representations still form
+11 classes and 42 unique admitted state records. Both cold-cache streams
+perform **11 real evaluations/fills and 33 actual disk hits**. Once populated,
+all 44 requests are verified disk hits. Every hit avoids both factorial
+canonicalization and a GNN forward; unsupported/unseen inputs never enter
+this path.
+
+| Warm operation (median of seven local batches) | Measured cost |
+|---|---:|
+| Actual SHA-only disk hit with pre/post guards | 326.76 microseconds |
+| Full-verifier disk hit, byte fast path disabled | 373.65 microseconds |
+| HMAC disk hit with pre/post guards | 323.51 microseconds |
+| Certified key absent from storage | 271.19 microseconds |
+| Disk read + strict JSON parse alone | 37.47 microseconds |
+| Exact-record verification alone | 4.79 microseconds |
+| Full hash/provenance verification alone | 46.41 microseconds |
+| One live invalidation guard | 109.71 microseconds |
+| Atomic population with fsync | 730.06 microseconds |
+| Prepared GNN evaluation producing the same result fields | 46.20 microseconds |
+
+The exact-byte fast path reduces verification work while retaining full
+evidence equality. Live guards dominate hit latency; the tiny prepared GNN
+is **cheaper than a cache hit**, so there is no steady-state break-even for it.
+On the single measured 44-request stream, prepared uncached evaluation took
+3.80 ms; cold-cache processing took
+60.25 ms. The store is not
+presented as a speedup for this tiny workload.
+
+The expensive-evaluator test is **only a latency emulator**: a requested
+10-ms sleep followed by the unchanged
+certified GNN. It produces exactly the same outputs, which `put_result`
+checks before accepting a fill. Scheduling overshoot makes its measured
+median 15.11 ms. It is not a molecular
+simulation, a new evaluator certificate, or evidence of chemical accuracy.
+
+In that measured 44-request delayed stream:
+- Uncached: **620.26 ms**.
+- Cold cache, including 11 evaluations/fills and 33 hits:
+  **253.28 ms**
+  (2.45x speedup).
+- Already populated cache, all 44 reads:
+  **57.28 ms**
+  (10.83x relative to that uncached stream).
+
+These are single stream observations, not extrapolations from one ethanol
+hit median. The cold one-time lifecycle was
+**912.13 ms**: 574.37 ms certification,
+313.00 ms save/reload/lease activation, and
+24.76 ms populating both SHA-only and HMAC stores.
+Prepared frame/state construction is excluded from steady-state costs in
+both baselines. Filesystem caches are warm; operations are process-serialized.
+HMAC timings use a public benchmark-fixture key, never a deployment secret.
+Rejection costs (corruption, stale evidence, context, first file invalidation,
+and expired lease) are reported separately in the JSON.
+
+For `S` setup, `F` evaluation, and `H` verified hit cost, positive savings
+require `N*(F-H)>S`. The measured latency-only wrapper amortizes current GNN
+certification/population after **62**
+subsequent hits. That is not a free certificate for another expensive evaluator.
+Charging all **520** existing offline replays the *measured incremental*
+wrapper latency gives an estimated **8.746 seconds**
+of setup and **592**
+hits to amortize it. Actual scientific evaluation would require its own
+validation and could have very different costs.
+
+#### Offline validation cost investigation
+
+No existing replay or preprocessing check was removed:
+- Exact duplicate admission attempts: two. Guarded deduplication of these
+  full state/context requests could reduce protocol evaluations **520→504**,
+  not by assuming that matching graph fingerprints imply equality.
+- Independent phase-local immutable preprocessing could reduce repeated
+  canonicalization **8→4 per distinct pair**, while retaining all repeat
+  forwards and a fresh, separately verified preprocessing phase. This needs a
+  reviewed verifier version; blindly memoizing the verifier is not allowed.
+- The benchmark independently compares complete input bytes, dtype, shape,
+  device, and layout: the 44 inputs have **11 exact execution frames**. A
+  future representative-frame certificate could potentially require **132**
+  rather than 520 forwards, provided every member's structural/context
+  relation and independently re-derived frame equality are checked. This is
+  an investigation, **not an implemented replacement** for per-member replay.
+- A MAC/signature on registry JSON cannot substitute for independent numerical
+  verification or certify an unrelated endpoint.
+
+Next work should review a versioned representative-frame certificate, model
+ownership/isolation, and cross-process invalidation/key lifecycle. More
+efficient guards must not silently drop per-operation checks. The experimental
+store should remain opt-in until those contracts and larger/adversarial
+benchmarks are established.
 
 ### Commit-indexed model state
 
