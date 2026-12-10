@@ -1,0 +1,83 @@
+{
+  "benchmark_version": "conditional-execution-frame-study-v1",
+  "case": "ethanol reversed atom order, seed123",
+  "certificate_version": "canonical-cpu-frame-identity-v1",
+  "environment": {
+    "cpu": {
+      "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "torch": "2.9.1",
+      "numpy": "2.3.4",
+      "build": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 201703\n  - clang 15.0.0\n  - OpenMP 201811\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: DEFAULT\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=5811a8d7da873dd699ff6687092c225caffcf1bb, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_XNNPACK -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.9.1, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n",
+      "threads": 1,
+      "interop_threads": 12,
+      "deterministic": true,
+      "device": "cpu",
+      "dtype": "float32",
+      "cpu_capability": "DEFAULT",
+      "processor": "arm",
+      "byteorder": "little",
+      "runtime_environment": {},
+      "mkldnn": true,
+      "mkldnn_deterministic": false,
+      "matmul_precision": "highest"
+    },
+    "numeric_mode_probe": [
+      4194304,
+      8388608,
+      1065353216,
+      -1082130432,
+      1065353217,
+      -1082130431
+    ],
+    "selected_native_binaries": [
+      {
+        "path": "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/_C.cpython-313-darwin.so",
+        "size": 49944,
+        "sha256": "10cef08a9e4faada8500a7cddc73fe7c7ace2d0b75fcaf46bca2aa0dfdb6f4ef"
+      },
+      {
+        "path": "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/lib/libc10.dylib",
+        "size": 1106704,
+        "sha256": "0b9d25a296110e1bda1370ec4d2a6522bfe132c8c97e642d9f4feb8f07def4f0"
+      },
+      {
+        "path": "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/torch/lib/libtorch_cpu.dylib",
+        "size": 207886592,
+        "sha256": "6e954df918a4e4bcf3e48832000dd92158251bff15bb074f412c3334b1c80a0f"
+      }
+    ]
+  },
+  "certificate_bytes": 39204,
+  "ns": {
+    "empty_native_digest_cache_construction": 168694792,
+    "warm_construction": 43116709.0,
+    "independent_full_check": 68109292.0,
+    "original_eight_forward_check": 47997709.0,
+    "session_activation_including_eight_forwards": 90992750,
+    "repeated_frame_inspection": 874127.1,
+    "prepared_forward": 37089.17,
+    "atomic_save": 1212042,
+    "checksum_load": 622208.0,
+    "first_file_invalidation": 106333
+  },
+  "forward_counts": {
+    "construction": 4,
+    "independent_full_check": 8,
+    "session_activation": 8,
+    "original_check": 8,
+    "repeated_inspection": 0
+  },
+  "accepted_scope": "frame/model identity inspection plus finite baseline replay observations",
+  "numerical_replay_reduction_authorized": false,
+  "prediction_reuse_authorized": false,
+  "remaining_proof_obligations": [
+    "native-kernels-deterministic-for-every-identical-frame",
+    "intermediate-allocation-and-address-independent-dispatch",
+    "complete-transitive-BLAS-runtime-and-floating-point-state",
+    "absence-of-uncoordinated-mutation-or-hardware-faults"
+  ],
+  "methodology": "Warm medians of 5 samples, inspection batches=20, prepared forward batches=100. Initial construction measured once after clearing process-local selected-native-file SHA cache; no OS cache flush. Hashes are reused only under unchanged file stamps. Input records/known context fixtures prepared outside timed regions.",
+  "limitations": "Repeated inspection is NON-AUTHORIZING and cannot replace old verification. This is not a measured certification speedup or evidence for another molecule/evaluator. Selected on-disk native hashes do not attest all loaded BLAS dependencies or native state. Absolute/intermediate addresses and kernel dispatch choices remain unbound."
+}

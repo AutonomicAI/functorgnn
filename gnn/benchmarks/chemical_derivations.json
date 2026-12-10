@@ -1,0 +1,513 @@
+{
+  "benchmark_version": "persisted-chemical-derivation-v1",
+  "records": 44,
+  "structural_classes": 10,
+  "permutation_seed": 2026,
+  "environment": {
+    "python": "3.13.3",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "torch": "2.9.1"
+  },
+  "definitions": {
+    "checker_digest": "e41e2c830022301ac3b2a545d80678c9e28755933e87a184cb1348922900d2d6",
+    "definition_digest": "5218c1cde7232e7a8f1ee48a0b05eba9ea9db8338098b96b9047ee67daae9d40",
+    "grammar_version": "neutral-chon-trees-v1",
+    "verification_version": "chemical-derivation-replay-v1"
+  },
+  "cost_ns": {
+    "production": 73496958,
+    "atomic_save": 26435208,
+    "checksum_load_parse": 20905917,
+    "independent_derivation_replay": 74224958,
+    "graph_encoding": 4624584,
+    "wl_discovery": 7362250,
+    "recipe_hint_discovery": 5304709,
+    "verified_witness_discovery": 1689209,
+    "cold_verify_encode_and_witness_discovery": 80538751,
+    "existing_numerical_member_certification": 48604000
+  },
+  "exact_work": {
+    "wl_searches": 34,
+    "recipe_searches": 34,
+    "verified_searches": 1,
+    "verified_witness_checks": 33
+  },
+  "numerical_certification": {
+    "case": "one ethanol member, representative already admitted",
+    "forwards_per_member": 8,
+    "reduced": false,
+    "context": "external synthetic fixture only; persisted derivations remain unknown-context"
+  },
+  "persisted_bytes": 353526,
+  "proof_result": {
+    "classes": 10,
+    "exact_searches": 1,
+    "witness_checks": 33,
+    "fingerprints": 11,
+    "assignments": [
+      0,
+      0,
+      0,
+      0,
+      4,
+      4,
+      4,
+      4,
+      8,
+      8,
+      8,
+      8,
+      12,
+      12,
+      12,
+      12,
+      16,
+      16,
+      16,
+      16,
+      20,
+      20,
+      20,
+      20,
+      24,
+      24,
+      24,
+      24,
+      28,
+      28,
+      28,
+      28,
+      32,
+      32,
+      32,
+      32,
+      36,
+      36,
+      36,
+      36,
+      28,
+      28,
+      28,
+      28
+    ],
+    "witness_edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "mapping": [
+          0,
+          3,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "source": 0,
+        "target": 2,
+        "mapping": [
+          2,
+          0,
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "source": 0,
+        "target": 3,
+        "mapping": [
+          0,
+          3,
+          4,
+          2,
+          1
+        ]
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "mapping": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "source": 4,
+        "target": 6,
+        "mapping": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "source": 4,
+        "target": 7,
+        "mapping": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "mapping": [
+          0,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "source": 8,
+        "target": 10,
+        "mapping": [
+          0,
+          1,
+          3,
+          2
+        ]
+      },
+      {
+        "source": 8,
+        "target": 11,
+        "mapping": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "mapping": [
+          3,
+          5,
+          4,
+          1,
+          2,
+          7,
+          0,
+          6
+        ]
+      },
+      {
+        "source": 12,
+        "target": 14,
+        "mapping": [
+          5,
+          4,
+          0,
+          1,
+          7,
+          6,
+          2,
+          3
+        ]
+      },
+      {
+        "source": 12,
+        "target": 15,
+        "mapping": [
+          1,
+          0,
+          7,
+          4,
+          6,
+          5,
+          3,
+          2
+        ]
+      },
+      {
+        "source": 16,
+        "target": 17,
+        "mapping": [
+          2,
+          3,
+          1,
+          5,
+          4,
+          0
+        ]
+      },
+      {
+        "source": 16,
+        "target": 18,
+        "mapping": [
+          3,
+          0,
+          1,
+          2,
+          5,
+          4
+        ]
+      },
+      {
+        "source": 16,
+        "target": 19,
+        "mapping": [
+          4,
+          2,
+          3,
+          0,
+          5,
+          1
+        ]
+      },
+      {
+        "source": 20,
+        "target": 21,
+        "mapping": [
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "source": 20,
+        "target": 22,
+        "mapping": [
+          3,
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "source": 20,
+        "target": 23,
+        "mapping": [
+          2,
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "source": 24,
+        "target": 25,
+        "mapping": [
+          4,
+          3,
+          0,
+          5,
+          1,
+          2
+        ]
+      },
+      {
+        "source": 24,
+        "target": 26,
+        "mapping": [
+          0,
+          4,
+          1,
+          3,
+          2,
+          5
+        ]
+      },
+      {
+        "source": 24,
+        "target": 27,
+        "mapping": [
+          4,
+          1,
+          2,
+          0,
+          3,
+          5
+        ]
+      },
+      {
+        "source": 28,
+        "target": 29,
+        "mapping": [
+          7,
+          3,
+          0,
+          5,
+          2,
+          1,
+          8,
+          6,
+          4
+        ]
+      },
+      {
+        "source": 28,
+        "target": 30,
+        "mapping": [
+          1,
+          3,
+          7,
+          2,
+          8,
+          6,
+          4,
+          0,
+          5
+        ]
+      },
+      {
+        "source": 28,
+        "target": 31,
+        "mapping": [
+          3,
+          7,
+          0,
+          5,
+          2,
+          1,
+          4,
+          8,
+          6
+        ]
+      },
+      {
+        "source": 32,
+        "target": 33,
+        "mapping": [
+          8,
+          2,
+          3,
+          0,
+          6,
+          4,
+          7,
+          1,
+          5
+        ]
+      },
+      {
+        "source": 32,
+        "target": 34,
+        "mapping": [
+          8,
+          6,
+          1,
+          0,
+          3,
+          2,
+          5,
+          4,
+          7
+        ]
+      },
+      {
+        "source": 32,
+        "target": 35,
+        "mapping": [
+          3,
+          6,
+          1,
+          8,
+          2,
+          5,
+          0,
+          4,
+          7
+        ]
+      },
+      {
+        "source": 36,
+        "target": 37,
+        "mapping": [
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      {
+        "source": 36,
+        "target": 38,
+        "mapping": [
+          2,
+          1,
+          0,
+          3
+        ]
+      },
+      {
+        "source": 36,
+        "target": 39,
+        "mapping": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "source": 28,
+        "target": 40,
+        "mapping": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "source": 40,
+        "target": 41,
+        "mapping": [
+          0,
+          7,
+          5,
+          3,
+          2,
+          8,
+          6,
+          1,
+          4
+        ]
+      },
+      {
+        "source": 40,
+        "target": 42,
+        "mapping": [
+          8,
+          7,
+          6,
+          2,
+          5,
+          4,
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "source": 40,
+        "target": 43,
+        "mapping": [
+          2,
+          7,
+          6,
+          0,
+          5,
+          3,
+          1,
+          4,
+          8
+        ]
+      }
+    ],
+    "prediction_reuse_authorized": false
+  },
+  "methodology": "44 recipe-enriched records, 3 batch samples; medians. Production/save/graph encoding observed once. Discovery uses pre-encoded graphs. Live replay proofs exist only after independent verification. Numerical probe is separately timed and unchanged; no proof shortcut is applied.",
+  "limitations": "No real-world prevalence claim. Fresh reload needs full derivation replay; cold verification may cost more than saved search. Root identity is full state equality, not recipe hash, composition, or ancestry. Different roots still need exact search. No behavior, reaction feasibility, numerical certification, or cache authorization follows."
+}

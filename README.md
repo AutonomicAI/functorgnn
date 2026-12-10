@@ -882,6 +882,554 @@ efficient guards must not silently drop per-operation checks. The experimental
 store should remain opt-in until those contracts and larger/adversarial
 benchmarks are established.
 
+### Minimal chemistry grammar and Pure Variant candidates
+
+**Not a Contribution under Apache License 2.0.**
+
+The optional `chemical_grammar` and `chemical_taxonomy` modules form a
+separate constitution-level construction layer. Existing molecular-state
+schemas, GNN mathematics, equivalence rules, certification, registry policies,
+result-store authorization, and inference defaults are unchanged. No grammar
+identity, taxon, formula, or variant evidence grants prediction reuse.
+
+#### Restricted typed language
+
+Grammar profile `neutral-chon-trees-v1` supports:
+- Neutral, nonaromatic **C, H, N, O**, using fixed formal valences 4, 1, 3, 2.
+- Explicit single/double/triple bonds and connected acyclic structures.
+- Immutable open fragments with computed remaining bond-order capacities;
+  these slots are construction abstractions, **not physical radicals or
+  reagents**. Reusing a fragment makes disjoint copies of its atoms.
+- Explicit hydrogen capping. No implicit-H normalization or chemical reaction
+  is inferred. Rings, aromaticity, charges, other elements, isotope/stereo
+  annotations, spin states, and physical transformation contexts are outside
+  this grammar profile.
+
+The typed syntax is `F := Atom | Join(F,F,ports)`, `M := Cap(F)`.
+`AtomTerm`, `JoinTerm`, `MoleculeTerm`, and `JoinPorts` are immutable
+dataclasses; input arity/types, bond endpoints, duplicate bonds, valence
+capacity, connectedness, cycles, and positive construction budgets are
+checked. The default term budget is 128 expanded nodes and depth 32. Reused
+subterms count separately toward the budget, so sharing a recipe cannot
+silently fuse chemical atom identity or evade expansion limits.
+
+Example: construct ethanol constitution, without asserting stereochemical or
+physical-state completeness:
+
+```python
+from functor_gnn.chemical_grammar import (
+    AtomTerm, JoinTerm, JoinPorts, MoleculeTerm, construct,
+)
+
+c, o = AtomTerm("C"), AtomTerm("O")
+cc = JoinTerm(c, c, JoinPorts(0, 0))
+ethanol = construct(MoleculeTerm(JoinTerm(cc, o, JoinPorts(1, 0))))
+state = ethanol.state  # explicit C2H6O, default unknown physical context
+```
+
+Generated states do not invent assay contexts, training targets, conformers,
+stereochemical completeness, or authorization. Their grammar identities and
+audit evidence remain in a separate `DerivedMolecule` wrapper; injecting them
+as extra molecular-graph metadata is still rejected by existing validation.
+
+#### Pure Variant contracts and independently checked obligations
+
+`PureVariant` selects one of three fixed version-1 deterministic operations,
+not an arbitrary callable or caller-asserted preservation flag:
+
+| Candidate | Typed input → output | Checked obligations |
+|---|---|---|
+| Join ports | two `OpenFragment` values + `JoinPorts` → `OpenFragment` | atom/element inventory and charge additive; original internal bonds retained; only declared connecting bond added |
+| Cap hydrogens | `OpenFragment` → `MolecularState` | original atoms/internal bonds retained; only terminal single-bonded H added to fill fixed valence; physical context remains unknown |
+| Reindex | closed `MolecularState` + `ReindexMap` → `MolecularState` | bijective atom map; all labeled bonds, elemental inventory, charge, and opaque context values preserved |
+
+`verify_variant()` checks the input/output relation independently rather than
+trusting the emitted audit JSON. Evidence binds versions, parameters,
+input/output digests, inventories, and declared obligations, with no reuse
+authorization. Constants/contracts and outputs are immutable.
+
+For `permutation[new]=old`, sequential maps `p` then `q` compose as
+`r[i]=p[q[i]]`; tests check equality of sequential and composed applications.
+Reindexing copies opaque reference *values*, not externally stored
+atom-indexed coordinates. Consumers must separately validate/remap such data;
+the operation does not establish physical-state or behavioral equivalence.
+No bond-rewriting reaction, synthesis feasibility, kinetics, conformer
+generation, solvation, or molecular dynamics is implemented.
+
+#### Three distinct equivalence domains
+
+- `structural_relation()`: exact supported labeled-graph isomorphism via the
+  existing authority, with a witness. This is not a chemistry-assay claim.
+- `chemical_relation()`: explicitly **unsupported**. No resonance, tautomer,
+  stereochemical, energetic, or behavioral equivalence rule is supplied.
+- `transformation_relation()`: exact equality of declared reindex operators
+  on the same index domain. Structurally equal outputs on one symmetric
+  molecule do not prove equality of computational transformations. General
+  equivalence of arbitrary programs or reaction pathways is not attempted.
+
+All findings are non-authorizing. New grammar states with unknown contexts
+still fail existing policy eligibility checks; `DerivedMolecule` itself is
+not accepted as a certified state.
+
+#### A checkable chemical invariant, not a behavioral inference
+
+For every atom, the sum of incident integer bond orders must equal its fixed
+profile valence. Independently recounting incidence gives the handshake law
+`Σ_v V(atom_v) = 2 Σ_edges bond_order`. For a heavy-only CHON skeleton capped
+with H, the independently predicted hydrogen count is:
+
+`H = 4*C + 3*N + 2*O - 2*Σ_heavy_bonds bond_order`.
+
+Elemental nuclei and total formal charge are invariant under reindexing;
+joining adds the input inventories, and capping adds the explicitly accounted
+H inventory without deleting heavy atoms. Tests check these relations for
+methane, water, ammonia, ethane, ethene, ethyne, methanol, ethanol, dimethyl
+ether, and methanal, using direct counters separate from construction.
+
+This establishes formal bookkeeping/valence consistency only, not molecular
+stability or a complete electronic state. A saturated ring can satisfy the
+invariant while remaining outside the tree grammar. Ethanol and dimethyl ether
+both have C2H6O and charge zero but are **not structurally isomorphic**; no
+chemical or toxicological equivalence follows from their equal inventories.
+
+#### Overlapping DAG-based taxonomies
+
+`Taxon` declarations contain an explicit meaning, positive requirements, and
+joint-membership exclusions. `Taxonomy` declares parent→child hierarchy edges.
+`ChemicalOntology` merges shared IDs only when definitions/constraints agree,
+supports multiple parents and overlapping membership, and computes
+parent/requirement closure.
+
+Each taxonomy is checked for cycles. This minimal consistency profile also
+requires the **union of hierarchy and requirement edges** to be acyclic:
+a union of individually acyclic graphs is not assumed automatically acyclic.
+Unknown references, conflicting shared declarations, transitive
+requirement/exclusion conflicts, and mixed hierarchy/dependency cycles are
+rejected. Exclusions forbid joint membership if either node declares them;
+missing membership is not a closed-world assertion of absence.
+
+The example ontology overlaps composition and functional-group taxonomies.
+A separate, restricted explicit-pattern classifier recognizes O-H,
+O-H attached to saturated carbon, and O bonded to two saturated carbons.
+Carbonyl-adjacent acid/ester oxygen is not mislabeled as an alcohol/dialkyl
+ether motif. A C-O-C-C-O skeleton capped with H belongs to **both** restricted
+alcohol and ether motif categories. These labels are not disjoint partitions,
+assay predictions, or hydrogen-bond/solvation validation. Generic taxonomy
+assignments remain curated; no external OWL/OBO ontology or general chemical
+reasoner is implemented.
+
+#### Grammar identities and measured discovery costs
+
+Reproduce:
+`PYTHONPATH=gnn python3 -m functor_gnn.grammar_benchmark`.
+
+Construction identities hash the versioned typed recipe, not a canonical
+molecular structure. Reindexing carries the original recipe identity as a
+candidate hint. Independent recipes can produce isomorphic structures with
+different IDs; a forged/shared identity can name non-isomorphic isomers.
+Therefore recipe hints only **prioritize candidates**, followed by exact
+verification. A WL-index fallback handles missing/incomplete recipe identity.
+Neither key matches nor misses replace exact structural comparison.
+
+The controlled workload has **11 recipes, 44 representations, 10 exact
+structural classes**, including two independently written ethanol recipes.
+Every strategy returns the same partition; a forged ethanol identity on
+dimethyl ether still yields two separate classes.
+
+| Structural discovery method | Exact checks | WL fingerprint computations | Median cost |
+|---|---:|---:|---:|
+| Linear exact search | 242 | 0 | 22.915 ms |
+| Existing WL candidate index + exact checks | 34 | 44 | 7.294 ms |
+| Grammar priority + WL fallback + exact checks | 34 | 11 | 5.218 ms |
+
+On pre-encoded graphs, recipe priority is
+1.40x faster
+than WL-only discovery here, saving fingerprint work, **not exact checks**.
+Separately observed setup costs: 4.125 ms for the
+11 constructions, 10.027 ms for 33 reindex
+applications/evidence records, and 4.686 ms for
+graph encoding. A known membership-closure query costs about
+3.79 microseconds; example motif classification
+including ontology construction/validation costs about
+68.65 microseconds.
+Full methodology/results are in `gnn/benchmarks/grammar_discovery.json`.
+
+These timings cover structural discovery only. All numerical certification,
+replay, environment, result-integrity, and cache authorization checks remain
+unchanged. There is **no measured reduction in numerical certification costs
+or new prediction reuse**. The workload is deliberately recipe-enriched, not
+a real-world prevalence benchmark. Hints are useful only when provenance is
+already available; reconstructing a recipe from an arbitrary graph is not
+implemented. The persisted derivation/replay layer below now supplies versioned input/output
+mapping checks. Numerical certification optimizations or broader chemical
+transformation rules remain separate, unapproved work.
+
+### Persisted chemical derivations and independent replay
+
+**Not a Contribution under Apache License 2.0.**
+
+`functor_gnn.chemical_derivation` persists constitution derivations for the
+existing neutral CHON tree grammar. Derivation schema **1** and verifier
+`chemical-derivation-replay-v1` are separate from numerical certification,
+registry admission, and result-store authorization. None of those existing
+interfaces, policies, source files, or GNN equations were modified.
+
+#### What a record binds
+
+A frozen `DerivationRecord` holds canonical JSON, not mutable nested caller
+data. Atomic JSON persistence uses a SHA-256 checksum envelope and bounded,
+duplicate-key-rejecting parsing. Records contain:
+- Grammar version, reviewed definition-source digest, checker version/source
+  digest, and explicit resource limits.
+- Source atom/open-fragment values and a topologically ordered production DAG.
+  Every step records its rule/version, typed input references, source-value
+  digests, parameters, output, constraints, preservation obligations, and
+  construction/preservation classification.
+- The hydrogen-capping result followed by an explicit sequence of supported
+  reindex maps. Reusing a fragment reference makes disjoint atom copies,
+  never shared physical atom identity.
+- Final full molecular-state schema and independently re-derived encoded
+  node, adjacency, and bond-feature arrays.
+- Overlapping taxonomy declarations, membership interpretation/seeds, and
+  checked closure. No unknown fields or scientific annotations are dropped.
+
+Limits include a 4-MiB persisted envelope, 256 steps/atoms, 128 expanded
+grammar-term nodes, and depth 32. References must point strictly backward.
+Dependency cycles, forward/self references, orphan steps, incomplete roots,
+unsupported attributes, and rule/type/version mismatches fail closed.
+Files are atomically replaced; frozen objects do not imply write-once media.
+
+SHA-256 detects accidental corruption and binds content; **it does not
+authenticate authorship, intent, or a filename**. Anyone can replace a file
+with another internally valid statement or recompute its checksum. Consumers
+requiring a particular original statement need a trusted expected record ID
+or a separately designed authentication layer. Mathematical validity comes
+from replay, not the checksum.
+
+#### Independent producer and verifier paths
+
+The producer uses existing Pure Variant operations to record applications.
+The verifier uses a **separate small-step kernel**, not `construct()` or
+`PureVariant.apply()`, to regenerate each typed output from already replayed
+inputs. It independently recounts bond-order incidence for H capping,
+reconstructs reindexing, invokes preservation-relation checks, and compares
+complete outputs and encoded graphs. Input/output digests alone never suffice.
+Tests disable producer methods while verifying valid evidence.
+
+Definitions are loaded from trusted local code with a pinned source digest
+covering grammar, taxonomy, molecular-state, and chemistry encoding modules.
+Changing the grammar version, definitions, checker implementation, constraints,
+or budgets invalidates evidence; no silent migration is performed. The pinned
+profile/version must be explicitly reviewed before admitting new definitions.
+The local verifier/interpreter remains trusted; this is not remote attestation,
+a formally verified compiler, or protection against malicious monkeypatching.
+
+A successful replay yields an immutable, sealed **in-memory** proof object,
+not a persisted approval flag. Public record-based discovery/comparison entry
+points replay untrusted records. A fresh process/reload must verify again.
+`derivation_discovery.discover_verified_derivations(proofs)` accepts only genuine
+immutable in-memory replay proofs, rechecks definition/checker versions at each
+batch, and includes graph encoding. It permits amortizing prior verification
+without trusting disk flags. The benchmark isolates its pre-encoded search
+component; it does not describe a checksum-only loading shortcut.
+
+Example API and a checked-in reproducible artifact:
+
+```python
+from functor_gnn.chemical_derivation import (
+    create_derivation, load_verified_derivation,
+)
+from functor_gnn.chemical_grammar import ReindexMap
+
+record = create_derivation(
+    ethanol_term,
+    transformations=(ReindexMap(tuple(reversed(range(9)))),),
+)
+record.save("ethanol-derivation.json")
+proof = load_verified_derivation("ethanol-derivation.json")
+assert not proof.prediction_reuse_authorized
+```
+
+```bash
+PYTHONPATH=gnn python3 -m functor_gnn.chemical_derivation   --verify gnn/derivations/ethanol_reindexed.v1.json
+```
+
+The checked-in example is reverified by tests; grammar/checker changes require
+review and regeneration, not acceptance of its previous checksum.
+
+#### Preservation is not shared ancestry or behavioral equivalence
+
+Atom seeds, fragment joining, and H capping are **construction** operations:
+they can create new constitutions/add nuclei. They are not chemical reaction
+mechanisms or assertions that inputs and outputs represent equivalent molecules.
+Only bijective reindexing is classified as constitution-preserving here.
+Its complete labeled atom/bond relation and inventory obligations are checked
+at every step. Physical state references remain unknown; no coordinate,
+stereochemical, tautomer, resonance, solvation, or toxicological validation is
+inferred.
+
+For a sequence of maps `p[new]=old`, replay accumulates the final-to-construction
+map `P`. If two independently replayed records have **literally equal full
+construction states** `B`, their final states are `T_P(B)` and `T_Q(B)`.
+The candidate bijection is `w(i)=Q_inverse(P(i))`. The implementation then
+checks, rather than assumes:
+1. `w` is a complete bijection.
+2. Every mapped atom attribute matches.
+3. The complete undirected labeled-bond multiset matches.
+
+This checks exact structural isomorphism in linear-sized evidence rather than
+searching for a bijection. It also preserves degree-derived encoding features.
+A shared hash, formula, taxon, ancestor, or recipe ID is **not** the equality
+condition. Different construction states (including alternate valid ethanol
+recipes) use the existing exact-isomorphism search, whose returned witness is
+also checked. Ethanol and dimethyl ether remain distinct despite C2H6O and
+shared construction vocabulary.
+
+#### Ontology consistency and interpretation
+
+Persisted declarations are reconstructed into the existing ontology classes.
+Each hierarchy and the union of hierarchy/requirement edges must remain
+acyclic; conflicting shared declarations, unknown dependencies, and exclusion
+conflicts reject the record.
+
+Default `trusted-demo-motifs` mode must exactly match trusted example
+definitions and independently recomputed explicit-motif assignments. Custom
+ontologies use `curated-closure-only`: the verifier proves logical consistency
+and closure, **not the chemical truth of arbitrary category meanings**. Neither
+mode is a behavioral equivalence policy or a numerical prediction authority.
+
+#### Separated benchmark costs
+
+Reproduce:
+`PYTHONPATH=gnn python3 -m functor_gnn.derivation_benchmark`.
+
+The controlled workload persists **44 records from 11 recipes**, giving the
+same **10 structural classes** under all discovery methods. Each accepted
+pair still has exact label-preserving evidence:
+
+| Discovery on already replayed, pre-encoded data | Exact searches | Direct witness checks | Median |
+|---|---:|---:|---:|
+| Existing WL index | 34 | included in search | 7.362 ms |
+| Recipe hints + WL fallback | 34 | included in search | 5.305 ms |
+| Verified equal-root derivations + WL fallback | 1 | 33 | 1.689 ms |
+
+This is a reduction in **search**, not elimination of exact verification.
+The new route is 4.36x faster
+than WL-only discovery once live proofs and graphs already exist. The following
+costs are reported separately, not hidden in that ratio:
+
+| Stage | Measured local cost |
+|---|---:|
+| Produce 44 complete records | 73.50 ms |
+| Atomic persistence of all 44 | 26.44 ms |
+| Checksum load/strict parsing of all 44 | 20.91 ms |
+| Independent derivation replay of all 44 | 74.22 ms |
+| Graph encoding for all 44 | 4.62 ms |
+| Cold replay + encode + new discovery, from parsed records | 80.54 ms |
+| Existing numerical certification of **one** ethanol member | 48.60 ms |
+
+The numerical probe uses an explicitly external synthetic known-context fixture,
+with its representative already admitted. Persisted derivations themselves
+retain unknown physical context. Numerical member certification still performs
+**four generation forwards plus four independent replay forwards**. No
+derivation shortcut is passed to that system. Units/workload sizes differ:
+44 grammar records must not be compared as if they were one GNN member.
+
+Cold replay costs more than saved structural search on this tiny workload.
+Fresh disk loading adds checksum/parse cost too. Benefits require amortizing
+verified immutable evidence; they are not first-use savings or real-world
+duplicate prevalence. Production/save/encoding were observed once; replay and
+discovery use three-batch medians. Full environment, definitions, costs,
+assignments, and witness edges are in
+`gnn/benchmarks/chemical_derivations.json`
+(353,526 bytes of persisted test records).
+
+#### Remaining proof obligations before numerical optimizations
+
+The record and checker establish **constitution derivation and structural
+mapping only**. They do not approve the previously proposed reduction in
+numerical certifications. That would separately require a versioned argument
+for exact projected/canonical/normalized tensor bytes and layouts, complete
+task/model-commit/preprocessing/context/environment binding, immutable execution
+ownership, floating-point reproducibility, and result-integrity/invalidation
+semantics. Isomorphic graphs or equal compositions alone cannot supply it.
+
+Other limitations remain: restricted neutral CHON trees, unknown stereochemistry
+and electronic/physical states, no synthesis feasibility or chemical behavior
+rules, no authenticated provenance service, conservative source-digest
+invalidation, bounded replay, and worst-case expensive fallback isomorphism
+search. Existing cache policies and replay requirements remain untouched.
+
+### Experimental execution-frame certificate: necessary conditions, not a replay waiver
+
+**Not a Contribution under Apache License 2.0.**
+
+`functor_gnn.execution_frame` investigates
+`canonical-cpu-frame-identity-v1`, a versioned immutable certificate with
+independent checking and explicit invalidation. **No existing numerical
+verification, registry admission, cache policy, GNN equation, or prediction
+authorization is replaced.** Every full check still performs eight forwards.
+
+#### Sufficient-condition argument and its unresolved premise
+
+Verified derivation maps preserve every supported atom/bond label. For two
+records with the same literal construction state, the replayed reindex maps
+supply a checked bijection. Full labeled canonicalization enumerates the same
+candidate representatives for those isomorphic inputs. With the same projection
+and successful bounded canonicalization, both execution preparations should
+therefore select the same ordered labeled data. The certificate does not rely
+on this argument alone: it reconstructs both frames and compares exact bytes
+and layout metadata after projection, node/edge ordering, self-loop addition,
+and row normalization.
+
+Let the numerical implementation consist of transitions
+`S[k+1] = T[k](S[k])`. If:
+1. Both invocations have identical input/model bits, tensor ABI/layout, and
+   logical operation order;
+2. The complete relevant initial machine state is identical; and
+3. Every `T[k]` is a deterministic function of that bound state,
+then induction gives identical intermediate and final **bits**.
+
+This statement is stronger than real-arithmetic permutation invariance.
+The first condition can be inspected substantially. Conditions 2–3 are
+**not fully established for the current native PyTorch/BLAS execution stack**.
+A deterministic-framework flag, equal graph, matching checksum, or finitely
+many successful repetitions is not an independent universal proof of them.
+The certificate consequently records unresolved obligations and always reports
+`numerical_replay_reduction_authorized=False` and
+`prediction_reuse_authorized=False`.
+
+| Condition | Established how | Scope/remaining gap |
+|---|---|---|
+| Reindexing preserves constitution | Independent derivation replay and full labeled-bijection check | No physical/behavioral implication |
+| Canonical frame equality | Fresh preparation and exact logical bytes/metadata comparison | Canonical search is still bounded/factorial |
+| Shape, dtype, device, stride, layout, offset | Concrete CPU float32 descriptors | Only owned contiguous zero-offset inputs are supported |
+| Signed zero and parameter values | Raw bytes, not numerical tolerance or norm equality | No approximate equality is accepted |
+| Input/model alias structure | Owned input storage checks and parameter storage-alias groups | Arbitrary external mutation is not made impossible |
+| Model/operation identity | Commit ID/content hash, complete parameter snapshots, module graph/bytecode identity, pinned source, logical operation sequence | Native internal micro-operation order remains unbound |
+| Context and preprocessing | Full source/target request, state, policy, projection definition, model configuration, and canonical preprocessing identity | Unknown/changed contexts fail existing eligibility |
+| CPU environment | Deterministic CPU flags, thread counts, native float-mode probes, Torch build/CPU settings | Not a complete machine-state description |
+| Selected backend files | SHA-256 of Torch extension, CPU library and c10 where present | Not all transitive/system BLAS libraries or loaded memory are attested |
+| Native dispatch/allocation purity | Not proved | Absolute/intermediate addresses, adaptive/native state, races and hardware faults remain unresolved |
+
+Identical real-valued inputs with different strides or row order need not have
+the same floating-point behavior. Existing pooling/affine counterexamples
+remain valid; no tolerance, float64 substitution, summation-order change, or
+new executor was introduced to force agreement.
+
+#### Certificate contents and independent checker
+
+A frame certificate binds:
+- Verified derivation identities/definitions and explicit execution states.
+  Grammar-generated records stay unknown-context; benchmark-only synthetic
+  context overlays are separately declared, never inserted into derivations.
+- Source/target task, seed, model commit/configuration, policy, full projection
+  descriptor, preprocessing and execution versions.
+- Full logical tensor bytes, shapes, strides, dtype/device/layout, storage
+  offsets/sizes, contiguous/gradient flags, and observed alignment modulo 64.
+- Loaded committed model values/layouts, parameter flags/relative storage
+  aliases, per-module training/type/forward-code metadata, and logical
+  bond-scaling→aggregation→affine→ReLU→pool→head/postprocessing ordering.
+- Reviewed semantics/checker digests, concrete CPU settings, numerical-mode
+  probes, selected native-library hashes, and baseline numerical observations.
+- Explicit **unproven** native-state/allocation obligations. Absolute addresses
+  and intermediate allocations are deliberately not claimed to be sealed.
+
+`build_frame_certificate()` produces the frame/model manifest and an existing
+four-forward baseline artifact. `check_frame_certificate()` regenerates the
+manifest/artifact (four forwards), then invokes the unchanged numerical verifier
+(four more). Exact serialized comparison rejects forged data, missing
+obligations, altered operation order, or self-declared authorization flags.
+Global module hooks, owned-module hooks and compiled dispatch are unsupported.
+
+`FrameCertificate.save/load` uses bounded strict JSON with a checksum envelope.
+This detects corruption, not authorship; independent checking remains mandatory.
+On-disk hashes of selected native files are process-cached **only under
+unchanged device/inode/size/mtime/ctime stamps**, with before/after checks on
+hashing. They are not complete runtime-library or remote attestation.
+
+`FrameInspectionSession` activates only after a full eight-forward check,
+then privately owns fresh input frames and the concrete committed model.
+Repeated `inspect()` compares scope, all retained tensor/model bytes/layouts,
+module metadata, file stamps and live environment before/after inspection.
+Changes permanently expire the session. It executes **zero GNN forwards** and
+does not authorize results, register new members, or bypass the old verifier.
+Frozen metadata is not hardware memory protection; no contract prevents
+arbitrary uncoordinated native/Python mutation.
+
+Sketch (using explicit known-context fixtures or otherwise independently
+validated external context inputs):
+
+```python
+from functor_gnn.execution_frame import (
+    build_frame_certificate, check_frame_certificate, FrameInspectionSession,
+)
+
+certificate = build_frame_certificate(left_record, right_record, **execution_inputs)
+certificate.save("experimental-frame.json")
+checked = check_frame_certificate(certificate, left_record, right_record, **execution_inputs)
+assert checked["frame_identity_verified"]
+assert not checked["numerical_replay_reduction_authorized"]
+
+session = FrameInspectionSession(certificate, left_record, right_record, **execution_inputs)
+inspection = session.inspect(**inspection_scope)  # bound states/requests/policy/projection/config
+assert not inspection["prediction_reuse_authorized"]
+```
+
+This is not an alternative type of `ValidationArtifact` or a registry approval.
+Different construction roots, even independently derived isomorphic ethanol
+paths, are conservatively unsupported by this first frame-certificate profile.
+
+#### Measured costs and the non-interchangeability warning
+
+Reproduce:
+`PYTHONPATH=gnn python3 -m functor_gnn.frame_benchmark`.
+
+Full results are in `gnn/benchmarks/execution_frames.json`.
+Case: one nine-atom ethanol/reversed-representation pair, unchanged seed-123
+GNN and canonical projection-aware execution.
+
+| Stage | Local measured cost | Forwards |
+|---|---:|---:|
+| First certificate construction, empty native-hash cache | 168.69 ms | 4 |
+| Warm certificate construction | 43.12 ms | 4 |
+| Independent full frame-certificate check | 68.11 ms | 8 |
+| Existing numerical check without frame certificate | 48.00 ms | 8 |
+| Inspection-session activation | 90.99 ms | 8 |
+| Repeated, **non-authorizing** frame inspection | 874.13 microseconds | 0 |
+| Prepared GNN forward | 37.09 microseconds | 1 |
+| Certificate save / checksum-only load | 1.21 / 0.62 ms | 0 |
+
+Construction plus independent checking therefore performs 12 forwards, not
+eight or zero. Activation performs eight plus fresh assembly. The
+0.874-ms inspection cost is **not a numerical
+certification speedup**: it establishes less. Full certificate checking is
+currently more expensive than the existing verifier, and even inspection is
+more expensive than the tiny prepared forward. No break-even or certification
+savings is claimed until a valid replay-reduction policy exists.
+
+Warm figures are five-sample medians; inspection batches contain 20 operations,
+prepared-forward batches 100. Initial construction empties the process-local
+native digest cache but does not flush filesystem caches. Selected binary
+hashing includes the approximately 208-MB CPU library on this installation;
+not every platform has the same files. The serialized certificate is
+39,204 bytes. Numerical flag/file mutation, signed-zero,
+noncontiguous layout, altered strides/offsets, hooks, mutable model/frames,
+forged metadata, and changed derivation/context cases have regression tests.
+
+#### Remaining preservation argument
+
+The next approval step needs a separately reviewed deterministic transition
+contract for an isolated numerical executor/backend, including intermediate
+layout/allocation and dispatch behavior, complete relevant native/rounding
+state, immutable model/frame ownership, and invalidation/result-integrity
+semantics. The canonical-byte proof alone cannot discharge those obligations.
+Finite empirical eight-forward reproducibility remains observational evidence,
+not a proof for every future invocation or backend state.
+
+No cross-molecule behavioral reuse, toxicological claims, new neural mathematics,
+or proposed reduction in numerical certification has been enabled.
+
 ### Commit-indexed model state
 
 Let \(K\) be a set of model commits and \(W\) the space of weight states. The commit store implements
@@ -929,6 +1477,160 @@ For a fixed suite of graphs, each projection can be mapped to a response vector 
 \]
 
 Clustering under this rule illustrates response-behavior compression. The resulting classes depend on the probe suite and tolerance and are not theorem-level equivalence or molecular validation.
+
+### Experimental 3D state and rigid-transformation evidence
+
+**Not a Contribution under Apache License 2.0.** This isolated research layer
+adds no GNN inputs, inference operations, prediction-cache permissions, or
+reduction of the existing eight-forward numerical verification.
+
+`molecular_geometry.py` defines a frozen **schema-2 Cartesian wrapper** around
+an unchanged schema-1 `MolecularState`. It binds atom-index-aligned binary64
+coordinates, explicit angstrom/nanometer units, a conformer **label**, and
+immutable source/method/frame/parent provenance. It does not generate or
+validate conformers. The original schema, grammar, model preprocessing and
+registry remain unchanged; there is no implicit conversion of a 3D state into
+a registry-authorized schema-1 state. Unknown fields, specified stereo,
+isotopes, nonfinite coordinates and implicit unit conversion fail closed.
+Atom identity here means the original ordered constitution index, not an
+inferred cross-molecule atom correspondence.
+
+`rigid_geometry.py` supplies typed, active translations and origin-centered
+proper rotations, bounded immutable transformation-chain records, independent
+replay and a separate geometric-observable transfer API. Rotations use exact
+rational coefficients, either supplied directly or derived from a nonzero
+integer quaternion; arbitrary floating/trigonometric matrices are not accepted
+as approximately orthogonal. Every rotation is checked with exact arithmetic
+for `R R^T = I` and `det(R) = +1`; for a square matrix this also gives
+`R^T R = I`. Reflections, scale, shear and unsupported transformations fail.
+Translations must use the state's unit. Operations act in the declared frame;
+they do **not** implicitly move an external receptor, solvent or field.
+
+#### Preservation argument and its numerical boundary
+
+For exact points `x_i` and `f(x) = R x + t`, the atom map is the identity and the
+full labeled constitution/context is unchanged. For any pair, in exact arithmetic,
+
+```text
+||f(x_i) - f(x_j)||^2
+  = (x_i - x_j)^T R^T R (x_i - x_j)
+  = ||x_i - x_j||^2.
+```
+
+Thus Euclidean distances (nonnegative square roots) are mathematically
+preserved. Composition follows by induction. Determinant `+1` restricts the
+maps to proper rotations; distance invariance alone would also allow
+reflections. This argument is not a chemical, stereochemical or behavioral
+validation, nor a formal verification of the Python implementation.
+
+The checker separately propagates exact rational ideal coordinates and replays
+the prescribed binary64 operations, independently of the producer. It checks
+all recorded values, atom/bond attributes, units, context and provenance,
+including signed-zero output representations. It reports exact-coordinate
+realization at **each** step. Only when the final stored coordinates equal the
+composed ideal coordinates as rationals can an independently verified source
+**exact rational pairwise squared-distance table** be transferred to that
+stored target. Intermediate numerical errors need not be assumed zero; the
+final equality is independently tested. A valid ideal rigid map alone does
+not authorize this transfer.
+
+No tolerance is used, and **floating-point distance routines are not an
+authorized transferable observable**. Regression tests demonstrate both:
+
+- Translation by `1e20` can collapse distinct stored points, so transfer fails.
+- A proper cyclic axis permutation maps `(1e8, 1, 1)` exactly but changes a
+  left-associated binary64 squared norm from `1e16` to `1e16 + 2`. The exact
+  rational squared norm remains `10000000000000002` in both frames.
+
+General rational rotations commonly round and therefore fail the exact-target
+transfer requirement. There are no inferred error bounds, cross-platform
+bitwise guarantees, conformational/binding/toxicological equivalences, or
+cross-molecule prediction reuse.
+
+#### Persistence, independent checking and selected observable reuse
+
+The checked-in synthetic example can be replayed from the repository root:
+
+```python
+from functor_gnn.rigid_geometry import (
+    load_verified_chain, exact_squared_distances,
+    verify_distances, reuse_exact_distances,
+)
+
+proof = load_verified_chain("gnn/transformations/water_rigid.v1.json")
+table = exact_squared_distances(proof.source)
+checked_table = verify_distances(proof.source, table)  # Independent source recomputation once.
+transfer = reuse_exact_distances(proof, checked_table)  # No pairwise recomputation/copy.
+assert transfer.observable.values is table.values
+assert not transfer.prediction_reuse_authorized
+```
+
+Use `PYTHONPATH=gnn` for that example. The returned transfer retains the
+original source-bound immutable payload and separately identifies its verified
+target and transformation record. It is not a general cache or a result-store
+authorization. Conformer IDs are inherited as lineage assertions only.
+
+Records bind the source structure/coordinates, typed operations, every output,
+lineage, relation/checker/observable versions and relevant source-code digests.
+Loading verifies a bounded SHA-256 envelope; `load_verified_chain` additionally
+performs independent replay. Recomputing a checksum does not make a forged
+chain valid. Source edits after import require a fresh trusted process, and
+old persisted records require recertification after definition changes.
+Checksums detect corruption/content changes, **not authenticated authorship**.
+Process-local factory-only evidence objects are not a sandbox against malicious
+Python code or compromised dependencies. Upstream provenance hashes are
+assertions, not verified signatures or physical-coordinate validation.
+
+Limits: 512 atoms, 32 transformations, 8 MiB persisted evidence and bounded
+rational inputs. Pairwise source-table creation/checking is quadratic.
+Transformation arithmetic has no pair loop, but offline replay also invokes
+unchanged schema-1 graph validation, which allocates dense graph tensors; it
+must not be advertised as a fully linear pipeline. Repeated transfers perform
+live code/version/source-binding checks with no pair loop or tensor forward.
+Each different target needs its own independently checked chain.
+
+#### Local cost measurements
+
+Run `PYTHONPATH=gnn python3 -m functor_gnn.geometry_benchmark`.
+[`gnn/benchmarks/rigid_geometry.json`](gnn/benchmarks/rigid_geometry.json) records
+warm median wall-clock timings (five samples, 100 transfers/sample) on CPython
+3.13.3, macOS arm64, PyTorch 2.9.1 (8 intra-op/12 inter-op threads for the
+inherited graph validator). Structures are grammar-capped explicit-H alkanes
+with **synthetic integer-grid coordinates, not physical conformers**. The
+three-step chain is translation, quarter-turn rotation, translation.
+
+| Atoms / pairs | Transform chain | Record creation incl. transforms | Independent chain check | Source table check | Direct target exact table | Repeated transfer |
+|---|---:|---:|---:|---:|---:|---:|
+| 62 / 1,891 | 0.905 ms | 3.258 ms | 10.610 ms | 11.718 ms | 6.991 ms | 0.115 ms |
+| 122 / 7,381 | 1.730 ms | 6.269 ms | 21.688 ms | 44.461 ms | 26.452 ms | 0.108 ms |
+| 242 / 29,161 | 3.348 ms | 11.595 ms | 40.690 ms | 172.488 ms | 104.772 ms | 0.109 ms |
+
+Against **the same exact-rational observable**, steady-state transfer was
+60.8x / 244.0x / 962.6x cheaper. This is **not** an end-to-end first-use speedup:
+including source-table checking, record creation and replay made first use
+slower (0.27x / 0.36x / 0.47x direct recomputation speed), even excluding the
+shared initial source-table calculation. Conservatively charging those setup
+costs, repeated use of the **same certificate** breaks even at 4 / 3 / 3 uses.
+This excludes persistence I/O; per-record atomic save was 1.08 / 1.55 / 2.44 ms,
+and checksum-checked loading alone was 1.17 / 2.11 / 4.01 ms (replay additional).
+
+Once a source table has been independently checked, each **new** target still
+requires construction and replay: relative speeds were 0.50x / 0.94x / 2.00x
+versus direct exact recomputation. Ordinary binary64 direct tables took
+0.588 / 2.075 / 8.411 ms; these are a different numerical observable and their
+reuse is **not authorized**. These local Python/Fraction results do not predict
+optimized geometry-engine, GNN or QSAR workload speedups. Both rounded
+counterexamples were denied at every benchmark size.
+
+Validation: `python3 -m pytest -q` passed **482 tests in 17.99 s**, preserving
+all 365 baseline tests and adding 117 tests for geometry, evidence, adversarial
+inputs, invalidation, concurrency and benchmark behavior.
+
+Remaining obligations include validated coordinate-import and reference-frame
+semantics, authenticated provenance where required, any separately specified
+approximate/numerical observable contracts, implementation-level verification,
+and domain-specific physical validation. Establish those contracts before
+connecting 3D observables to projection or prediction-reuse policies.
 
 ## Prepared steady-state runtime
 
