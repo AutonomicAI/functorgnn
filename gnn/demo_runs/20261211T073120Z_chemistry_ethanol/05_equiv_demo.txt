@@ -1,0 +1,26 @@
+================================================================
+  INFERENCE EQUIVALENCE DEMO
+  Demonstrates bit-exact deterministic replay under fixed (commit, graph, seed).
+  Projection context: identity/default.
+================================================================
+  Commit : ccd23c0e6a3dbb0a
+  Graph  : ethanol
+  Seed   : 42
+
+[Run 1]
+  predicted_class = 1
+  probs           = [0.00914952, 0.99085051]
+  logits          = [-2.65820742, 2.02665448]
+
+[Run 2]  (identical commit + graph + seed)
+  predicted_class = 1
+  probs           = [0.00914952, 0.99085051]
+  logits          = [-2.65820742, 2.02665448]
+
+================================================================
+  ✓ logits identical : True
+  ✓ probs  identical : True
+
+  Same (commit, graph, seed) yielded identical output in this replay.
+  Identity projection only; projection-equivalence content is not exercised here.
+================================================================

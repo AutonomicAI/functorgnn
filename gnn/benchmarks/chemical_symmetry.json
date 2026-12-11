@@ -1,0 +1,616 @@
+{
+  "benchmark_version": "chemical-orbit-pruning-comparison-v1",
+  "definitions": {
+    "group": "explicit-permutation-groups-v1",
+    "action": "typed-molecular-site-actions-v1",
+    "production": "restricted-symmetry-constructions-v1",
+    "evidence": "independent-orbit-construction-evidence-v1",
+    "source_sha256": "e73ab59a901c05451793284307c3f7097d49444ad2395b8b0df831615305f9d0",
+    "derivation": {
+      "grammar_version": "neutral-chon-trees-v1",
+      "definition_digest": "5218c1cde7232e7a8f1ee48a0b05eba9ea9db8338098b96b9047ee67daae9d40",
+      "verification_version": "chemical-derivation-replay-v1",
+      "checker_digest": "e41e2c830022301ac3b2a545d80678c9e28755933e87a184cb1348922900d2d6"
+    }
+  },
+  "environment": {
+    "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "torch": "2.9.1",
+    "threads": 8,
+    "interop_threads": 12
+  },
+  "protocol": {
+    "samples": 3,
+    "warm_median": true,
+    "memory_measured_in_separate_untimed_runs": true,
+    "memory_scope": "tracemalloc Python peak; additional live graph tensor bytes reported separately, not process RSS or total native peak",
+    "workloads": "Same complete fixed-inventory domain in all three strategies; only CHON uses existing Pure Variant tree grammar",
+    "counting_is_not_generation": true,
+    "symmetry_generation": "Enumerates all cheap site strings, constructs only canonical orbit representatives, exact WL fallback among them",
+    "offline_verification": "Separate; reconstructs ALL members, checks explicit atom maps and replays representative CHON derivations",
+    "numerical_certification": "Not invoked or reduced; no predictions or expensive evaluations simulated"
+  },
+  "prediction_reuse_authorized": false,
+  "numerical_replay_reduction_authorized": false,
+  "cases": [
+    {
+      "workload": "benzene_dichloro",
+      "production": "benzene-halogen-v1",
+      "mode": "constitution-only-v1",
+      "configurations": 15,
+      "group_order": 12,
+      "independently_established_orbit_count": 3,
+      "polya_orbits": 3,
+      "burnside_orbits": 3,
+      "constitutional_graph_classes": 3,
+      "ideal_oriented_classes": null,
+      "chemical_stereoisomers_enumerated": false,
+      "cycle_index": [
+        {
+          "cycles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "coefficient": [
+            1,
+            6
+          ]
+        },
+        {
+          "cycles": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            6
+          ]
+        },
+        {
+          "cycles": [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            3
+          ]
+        },
+        {
+          "cycles": [
+            2,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            4
+          ]
+        },
+        {
+          "cycles": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            12
+          ]
+        }
+      ],
+      "partition_agreement": true,
+      "strategies": {
+        "linear_exact": {
+          "structures_generated": 15,
+          "unique_contract_classes": 3,
+          "exact_isomorphism_searches": 24,
+          "exact_graph_witness_checks": 12,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 0,
+          "live_discovery_graph_tensor_bytes": 52560,
+          "warm_median_ns": 13326708,
+          "peak_python_traced_bytes": 263772
+        },
+        "wl_indexed": {
+          "structures_generated": 15,
+          "unique_contract_classes": 3,
+          "exact_isomorphism_searches": 12,
+          "exact_graph_witness_checks": 12,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 15,
+          "live_discovery_graph_tensor_bytes": 52560,
+          "warm_median_ns": 13701459,
+          "peak_python_traced_bytes": 264827
+        },
+        "symmetry_pruned": {
+          "structures_generated": 3,
+          "unique_contract_classes": 3,
+          "exact_isomorphism_searches": 0,
+          "exact_graph_witness_checks": 0,
+          "site_witness_checks": 15,
+          "fingerprint_calls": 3,
+          "live_discovery_graph_tensor_bytes": 10512,
+          "warm_median_ns": 2305000,
+          "peak_python_traced_bytes": 51732
+        }
+      },
+      "ns": {
+        "template_recognition_including_group_setup": 703458,
+        "explicit_group_check": 277375,
+        "full_action_and_problem_check": 749583,
+        "polya_inventory_count_only": 92500,
+        "burnside_explicit_count_only": 142041,
+        "orbit_plan_no_molecules": 527250,
+        "site_witness_checks_only": 157875,
+        "representative_construction_only": 693875,
+        "lifted_graph_witness_checks_only": 1507542,
+        "persisted_record_construction": 3954959,
+        "independent_offline_record_check": 10316166
+      },
+      "independent_offline_check_counts": {
+        "explicit_graph_witness_checks": 15,
+        "fallback_exact_searches": 0
+      },
+      "evidence_payload_bytes": 8896,
+      "symmetry_vs_linear_generation_speedup": 5.781652060737527,
+      "symmetry_vs_wl_generation_speedup": 5.944233839479392
+    },
+    {
+      "workload": "tetrahedral_S4_constitution",
+      "production": "tetrahedral-halides-v1",
+      "mode": "constitution-only-v1",
+      "configurations": 24,
+      "group_order": 24,
+      "independently_established_orbit_count": 1,
+      "polya_orbits": 1,
+      "burnside_orbits": 1,
+      "constitutional_graph_classes": 1,
+      "ideal_oriented_classes": null,
+      "chemical_stereoisomers_enumerated": false,
+      "cycle_index": [
+        {
+          "cycles": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "coefficient": [
+            1,
+            4
+          ]
+        },
+        {
+          "cycles": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            8
+          ]
+        },
+        {
+          "cycles": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "coefficient": [
+            1,
+            3
+          ]
+        },
+        {
+          "cycles": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            4
+          ]
+        },
+        {
+          "cycles": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            24
+          ]
+        }
+      ],
+      "partition_agreement": true,
+      "strategies": {
+        "linear_exact": {
+          "structures_generated": 24,
+          "unique_contract_classes": 1,
+          "exact_isomorphism_searches": 23,
+          "exact_graph_witness_checks": 23,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 0,
+          "live_discovery_graph_tensor_bytes": 18240,
+          "warm_median_ns": 8565250,
+          "peak_python_traced_bytes": 163194
+        },
+        "wl_indexed": {
+          "structures_generated": 24,
+          "unique_contract_classes": 1,
+          "exact_isomorphism_searches": 23,
+          "exact_graph_witness_checks": 23,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 24,
+          "live_discovery_graph_tensor_bytes": 18240,
+          "warm_median_ns": 9431250,
+          "peak_python_traced_bytes": 163766
+        },
+        "symmetry_pruned": {
+          "structures_generated": 1,
+          "unique_contract_classes": 1,
+          "exact_isomorphism_searches": 0,
+          "exact_graph_witness_checks": 0,
+          "site_witness_checks": 24,
+          "fingerprint_calls": 1,
+          "live_discovery_graph_tensor_bytes": 760,
+          "warm_median_ns": 1296917,
+          "peak_python_traced_bytes": 29416
+        }
+      },
+      "ns": {
+        "template_recognition_including_group_setup": 1303416,
+        "explicit_group_check": 793458,
+        "full_action_and_problem_check": 1262791,
+        "polya_inventory_count_only": 101292,
+        "burnside_explicit_count_only": 341167,
+        "orbit_plan_no_molecules": 1058125,
+        "site_witness_checks_only": 185458,
+        "representative_construction_only": 91750,
+        "lifted_graph_witness_checks_only": 1278250,
+        "persisted_record_construction": 2806292,
+        "independent_offline_record_check": 7035917
+      },
+      "independent_offline_check_counts": {
+        "explicit_graph_witness_checks": 24,
+        "fallback_exact_searches": 0
+      },
+      "evidence_payload_bytes": 6339,
+      "symmetry_vs_linear_generation_speedup": 6.604316236119968,
+      "symmetry_vs_wl_generation_speedup": 7.2720536472264605
+    },
+    {
+      "workload": "tetrahedral_A4_oriented",
+      "production": "tetrahedral-halides-v1",
+      "mode": "ideal-oriented-tetrahedron-v1",
+      "configurations": 24,
+      "group_order": 12,
+      "independently_established_orbit_count": 2,
+      "polya_orbits": 2,
+      "burnside_orbits": 2,
+      "constitutional_graph_classes": 1,
+      "ideal_oriented_classes": 2,
+      "chemical_stereoisomers_enumerated": false,
+      "cycle_index": [
+        {
+          "cycles": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            4
+          ]
+        },
+        {
+          "cycles": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "coefficient": [
+            2,
+            3
+          ]
+        },
+        {
+          "cycles": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            12
+          ]
+        }
+      ],
+      "partition_agreement": true,
+      "strategies": {
+        "linear_exact": {
+          "structures_generated": 24,
+          "unique_contract_classes": 2,
+          "exact_isomorphism_searches": 22,
+          "exact_graph_witness_checks": 22,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 0,
+          "live_discovery_graph_tensor_bytes": 18240,
+          "warm_median_ns": 7911542,
+          "peak_python_traced_bytes": 165777
+        },
+        "wl_indexed": {
+          "structures_generated": 24,
+          "unique_contract_classes": 2,
+          "exact_isomorphism_searches": 22,
+          "exact_graph_witness_checks": 22,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 24,
+          "live_discovery_graph_tensor_bytes": 18240,
+          "warm_median_ns": 9423167,
+          "peak_python_traced_bytes": 165734
+        },
+        "symmetry_pruned": {
+          "structures_generated": 2,
+          "unique_contract_classes": 2,
+          "exact_isomorphism_searches": 0,
+          "exact_graph_witness_checks": 0,
+          "site_witness_checks": 24,
+          "fingerprint_calls": 2,
+          "live_discovery_graph_tensor_bytes": 1520,
+          "warm_median_ns": 1151500,
+          "peak_python_traced_bytes": 32740
+        }
+      },
+      "ns": {
+        "template_recognition_including_group_setup": 1710167,
+        "explicit_group_check": 213084,
+        "full_action_and_problem_check": 1671958,
+        "polya_inventory_count_only": 57959,
+        "burnside_explicit_count_only": 182375,
+        "orbit_plan_no_molecules": 657000,
+        "site_witness_checks_only": 190709,
+        "representative_construction_only": 178625,
+        "lifted_graph_witness_checks_only": 1280917,
+        "persisted_record_construction": 2701208,
+        "independent_offline_record_check": 7566042
+      },
+      "independent_offline_check_counts": {
+        "explicit_graph_witness_checks": 24,
+        "fallback_exact_searches": 0
+      },
+      "evidence_payload_bytes": 6935,
+      "symmetry_vs_linear_generation_speedup": 6.870640034737299,
+      "symmetry_vs_wl_generation_speedup": 8.183384281372124
+    },
+    {
+      "workload": "CHON_C4_OH2",
+      "production": "chon-path-hydroxyl-v1",
+      "mode": "constitution-only-v1",
+      "configurations": 6,
+      "group_order": 2,
+      "independently_established_orbit_count": 4,
+      "polya_orbits": 4,
+      "burnside_orbits": 4,
+      "constitutional_graph_classes": 4,
+      "ideal_oriented_classes": null,
+      "chemical_stereoisomers_enumerated": false,
+      "cycle_index": [
+        {
+          "cycles": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            2
+          ]
+        },
+        {
+          "cycles": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            2
+          ]
+        }
+      ],
+      "partition_agreement": true,
+      "strategies": {
+        "linear_exact": {
+          "structures_generated": 6,
+          "unique_contract_classes": 4,
+          "exact_isomorphism_searches": 9,
+          "exact_graph_witness_checks": 2,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 0,
+          "live_discovery_graph_tensor_bytes": 35712,
+          "warm_median_ns": 10477333,
+          "peak_python_traced_bytes": 314491
+        },
+        "wl_indexed": {
+          "structures_generated": 6,
+          "unique_contract_classes": 4,
+          "exact_isomorphism_searches": 2,
+          "exact_graph_witness_checks": 2,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 6,
+          "live_discovery_graph_tensor_bytes": 35712,
+          "warm_median_ns": 9560416,
+          "peak_python_traced_bytes": 316451
+        },
+        "symmetry_pruned": {
+          "structures_generated": 4,
+          "unique_contract_classes": 4,
+          "exact_isomorphism_searches": 0,
+          "exact_graph_witness_checks": 0,
+          "site_witness_checks": 6,
+          "fingerprint_calls": 4,
+          "live_discovery_graph_tensor_bytes": 23808,
+          "warm_median_ns": 5858208,
+          "peak_python_traced_bytes": 135643
+        }
+      },
+      "ns": {
+        "template_recognition_including_group_setup": 206916,
+        "explicit_group_check": 10209,
+        "full_action_and_problem_check": 224500,
+        "polya_inventory_count_only": 18417,
+        "burnside_explicit_count_only": 13125,
+        "orbit_plan_no_molecules": 100334,
+        "site_witness_checks_only": 38625,
+        "representative_construction_only": 4073667,
+        "lifted_graph_witness_checks_only": 755709,
+        "persisted_record_construction": 21039916,
+        "independent_offline_record_check": 26306708
+      },
+      "independent_offline_check_counts": {
+        "explicit_graph_witness_checks": 6,
+        "fallback_exact_searches": 0
+      },
+      "evidence_payload_bytes": 87951,
+      "symmetry_vs_linear_generation_speedup": 1.7884877081865307,
+      "symmetry_vs_wl_generation_speedup": 1.6319693667415018
+    },
+    {
+      "workload": "CHON_C8_OH4",
+      "production": "chon-path-hydroxyl-v1",
+      "mode": "constitution-only-v1",
+      "configurations": 70,
+      "group_order": 2,
+      "independently_established_orbit_count": 38,
+      "polya_orbits": 38,
+      "burnside_orbits": 38,
+      "constitutional_graph_classes": 38,
+      "ideal_oriented_classes": null,
+      "chemical_stereoisomers_enumerated": false,
+      "cycle_index": [
+        {
+          "cycles": [
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            2
+          ]
+        },
+        {
+          "cycles": [
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "coefficient": [
+            1,
+            2
+          ]
+        }
+      ],
+      "partition_agreement": true,
+      "strategies": {
+        "linear_exact": {
+          "structures_generated": 70,
+          "unique_contract_classes": 38,
+          "exact_isomorphism_searches": 1268,
+          "exact_graph_witness_checks": 32,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 0,
+          "live_discovery_graph_tensor_bytes": 1369200,
+          "warm_median_ns": 959636375,
+          "peak_python_traced_bytes": 2145499
+        },
+        "wl_indexed": {
+          "structures_generated": 70,
+          "unique_contract_classes": 38,
+          "exact_isomorphism_searches": 32,
+          "exact_graph_witness_checks": 32,
+          "site_witness_checks": 0,
+          "fingerprint_calls": 70,
+          "live_discovery_graph_tensor_bytes": 1369200,
+          "warm_median_ns": 264405041,
+          "peak_python_traced_bytes": 2153929
+        },
+        "symmetry_pruned": {
+          "structures_generated": 38,
+          "unique_contract_classes": 38,
+          "exact_isomorphism_searches": 0,
+          "exact_graph_witness_checks": 0,
+          "site_witness_checks": 70,
+          "fingerprint_calls": 38,
+          "live_discovery_graph_tensor_bytes": 743280,
+          "warm_median_ns": 115907667,
+          "peak_python_traced_bytes": 1089152
+        }
+      },
+      "ns": {
+        "template_recognition_including_group_setup": 380792,
+        "explicit_group_check": 12208,
+        "full_action_and_problem_check": 417250,
+        "polya_inventory_count_only": 42500,
+        "burnside_explicit_count_only": 165750,
+        "orbit_plan_no_molecules": 1316667,
+        "site_witness_checks_only": 669583,
+        "representative_construction_only": 80287542,
+        "lifted_graph_witness_checks_only": 15422334,
+        "persisted_record_construction": 475242167,
+        "independent_offline_record_check": 553522917
+      },
+      "independent_offline_check_counts": {
+        "explicit_graph_witness_checks": 70,
+        "fallback_exact_searches": 0
+      },
+      "evidence_payload_bytes": 1959638,
+      "symmetry_vs_linear_generation_speedup": 8.279317493294037,
+      "symmetry_vs_wl_generation_speedup": 2.2811695536931134
+    }
+  ]
+}

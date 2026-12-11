@@ -1,0 +1,4 @@
+# Optional independent stereochemistry reference, not required by core/legacy GNN.
+# Validated local distribution version; validation reports the imported version.
+-r requirements.txt
+rdkit==2026.3.1

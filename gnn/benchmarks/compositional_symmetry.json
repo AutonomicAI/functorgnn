@@ -1,0 +1,272 @@
+{
+  "benchmark_version": "same-record-compositional-audit-v1",
+  "definitions": {
+    "certificate": "local-gadget-generator-transport-v1",
+    "scheme": "free-terminal-gadgets-deterministic-cap-v1",
+    "group_proof": "finite-generator-transition-proof-v1",
+    "audit": "bound-compositional-symmetry-audit-v1",
+    "checker_sha256": "0437fc662899c3a8a2b4be5b6e3209e737605a486e5f7142322a7c365169ce2e",
+    "legacy": {
+      "group": "explicit-permutation-groups-v1",
+      "action": "typed-molecular-site-actions-v1",
+      "production": "restricted-symmetry-constructions-v1",
+      "evidence": "independent-orbit-construction-evidence-v1",
+      "source_sha256": "e73ab59a901c05451793284307c3f7097d49444ad2395b8b0df831615305f9d0",
+      "derivation": {
+        "grammar_version": "neutral-chon-trees-v1",
+        "definition_digest": "5218c1cde7232e7a8f1ee48a0b05eba9ea9db8338098b96b9047ee67daae9d40",
+        "verification_version": "chemical-derivation-replay-v1",
+        "checker_digest": "e41e2c830022301ac3b2a545d80678c9e28755933e87a184cb1348922900d2d6"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "torch": "2.9.1",
+    "threads": 8,
+    "interop_threads": 12
+  },
+  "protocol": {
+    "samples": 3,
+    "inspections_per_sample": 20,
+    "statistic": "warm median wall-clock nanoseconds",
+    "timing_and_memory_separate": true,
+    "memory_scope": "tracemalloc Python incremental peak, excludes total native allocations/RSS and preexisting immutable record/proof storage",
+    "common_scope": "Same actual legacy record, all representative graph/derivation checks and exact fallback retained",
+    "root_counts_scope": "Independent expected root constructions only; input loading and all derivation-step graph allocations are additional and unchanged",
+    "repeated_use": "Process-local immutable checked proof, full record-byte equality plus live definition checks; NOT a fresh audit or prediction-cache hit",
+    "group_scope": "Concrete generators and complete generator-transition proof; legacy full finite-group/scaffold checks retained as additional safeguards",
+    "unsupported_scope": "General joins, overlapping chemical gadgets, reactions, CIP stereo, behavioral and numerical equivalence"
+  },
+  "prediction_reuse_authorized": false,
+  "numerical_replay_reduction_authorized": false,
+  "cases": [
+    {
+      "workload": "benzene_dichloro",
+      "configurations": 15,
+      "orbits": 3,
+      "structural_contract_classes": 3,
+      "generators": 2,
+      "checked_transition_relations": 24,
+      "checked_site_color_cases": 12,
+      "same_record_sha256": "99969681a0ed5b84cc7b005b87b6e98d4d102630b594a500d1f0ce488bf20d8a",
+      "certificate_sha256": "b406cd79c87e65de5b49ae849ce13abc25ed755290176d0b831d47fac3a37754",
+      "record_payload_bytes": 8896,
+      "certificate_payload_bytes": 3905,
+      "root_reconstruction_counts": {
+        "full_representatives": 3,
+        "full_covered_members": 15,
+        "compositional_representatives": 3,
+        "compositional_covered_members": 0
+      },
+      "representative_derivations_retained": 0,
+      "algebraic_member_map_checks": 15,
+      "exact_fallback_searches": 0,
+      "ns": {
+        "common_record_construction": 4012916.0,
+        "extra_transport_certificate_construction": 1811292.0,
+        "template_certificate_check": 2506208.0,
+        "full_existing_audit": 10409000.0,
+        "compositional_audit_prechecked_template": 4942125.0,
+        "fresh_compositional_audit_including_template_check": 7228042.0,
+        "repeated_template_plan_inspection": 551541.65,
+        "repeated_same_record_receipt_inspection": 516216.65,
+        "repeated_equal_copied_record_receipt_inspection": 494477.05,
+        "changed_record_invalidation": 497045.8
+      },
+      "memory_bytes": {
+        "common_record_construction_python_peak": 137467,
+        "extra_certificate_construction_python_peak": 71123,
+        "template_check_python_peak": 111352,
+        "full_audit_python_peak": 228423,
+        "fresh_compositional_audit_python_peak": 177046,
+        "repeated_receipt_check_python_peak": 32238
+      },
+      "fresh_audit_speedup": 1.440085710625367,
+      "prechecked_template_audit_speedup": 2.106179022181754,
+      "first_use_total_speedup": 1.1049371564289683
+    },
+    {
+      "workload": "tetrahedral_S4",
+      "configurations": 24,
+      "orbits": 1,
+      "structural_contract_classes": 1,
+      "generators": 3,
+      "checked_transition_relations": 72,
+      "checked_site_color_cases": 16,
+      "same_record_sha256": "dc91c956e1c2a0cfa7d72cca7e8692e415128c02e63c34aaaf66a62f50b97940",
+      "certificate_sha256": "cf10da2a80ab2a9cf1de306fc048781701311796a4b13c096f9b625c6854ce5d",
+      "record_payload_bytes": 6339,
+      "certificate_payload_bytes": 4290,
+      "root_reconstruction_counts": {
+        "full_representatives": 1,
+        "full_covered_members": 24,
+        "compositional_representatives": 1,
+        "compositional_covered_members": 0
+      },
+      "representative_derivations_retained": 0,
+      "algebraic_member_map_checks": 24,
+      "exact_fallback_searches": 0,
+      "ns": {
+        "common_record_construction": 2894667.0,
+        "extra_transport_certificate_construction": 2386375.0,
+        "template_certificate_check": 3480583.0,
+        "full_existing_audit": 7472584.0,
+        "compositional_audit_prechecked_template": 2916417.0,
+        "fresh_compositional_audit_including_template_check": 6342708.0,
+        "repeated_template_plan_inspection": 540252.1,
+        "repeated_same_record_receipt_inspection": 504835.4,
+        "repeated_equal_copied_record_receipt_inspection": 501695.85,
+        "changed_record_invalidation": 490850.0
+      },
+      "memory_bytes": {
+        "common_record_construction_python_peak": 105714,
+        "extra_certificate_construction_python_peak": 82822,
+        "template_check_python_peak": 177005,
+        "full_audit_python_peak": 247436,
+        "fresh_compositional_audit_python_peak": 221226,
+        "repeated_receipt_check_python_peak": 32238
+      },
+      "fresh_audit_speedup": 1.1781377922489888,
+      "prechecked_template_audit_speedup": 2.5622481284397947,
+      "first_use_total_speedup": 0.8919024411227013
+    },
+    {
+      "workload": "tetrahedral_A4",
+      "configurations": 24,
+      "orbits": 2,
+      "structural_contract_classes": 2,
+      "generators": 2,
+      "checked_transition_relations": 24,
+      "checked_site_color_cases": 16,
+      "same_record_sha256": "642a81b7b0af9a7e1a2943a56a92365a22675298a680ccf5dc8ad24419cdf8dc",
+      "certificate_sha256": "86f68d5bfd78cacb0fb7440b5fd7dc51f43576d3e2201abb00fc5226ef74e662",
+      "record_payload_bytes": 6935,
+      "certificate_payload_bytes": 3917,
+      "root_reconstruction_counts": {
+        "full_representatives": 2,
+        "full_covered_members": 24,
+        "compositional_representatives": 2,
+        "compositional_covered_members": 0
+      },
+      "representative_derivations_retained": 0,
+      "algebraic_member_map_checks": 24,
+      "exact_fallback_searches": 0,
+      "ns": {
+        "common_record_construction": 2573583.0,
+        "extra_transport_certificate_construction": 1749208.0,
+        "template_certificate_check": 3536875.0,
+        "full_existing_audit": 7754958.0,
+        "compositional_audit_prechecked_template": 3136292.0,
+        "fresh_compositional_audit_including_template_check": 6549417.0,
+        "repeated_template_plan_inspection": 525762.5,
+        "repeated_same_record_receipt_inspection": 487870.85,
+        "repeated_equal_copied_record_receipt_inspection": 493325.0,
+        "changed_record_invalidation": 471752.1
+      },
+      "memory_bytes": {
+        "common_record_construction_python_peak": 111757,
+        "extra_certificate_construction_python_peak": 73033,
+        "template_check_python_peak": 123490,
+        "full_audit_python_peak": 206914,
+        "fresh_compositional_audit_python_peak": 175601,
+        "repeated_receipt_check_python_peak": 32238
+      },
+      "fresh_audit_speedup": 1.1840684445653713,
+      "prechecked_template_audit_speedup": 2.472651781147929,
+      "first_use_total_speedup": 0.94999479406575
+    },
+    {
+      "workload": "CHON_C4_OH2",
+      "configurations": 6,
+      "orbits": 4,
+      "structural_contract_classes": 4,
+      "generators": 1,
+      "checked_transition_relations": 2,
+      "checked_site_color_cases": 8,
+      "same_record_sha256": "5d46384a1936ff4efa9f39d5156004c60710f3090e513b350adbe4d183a47425",
+      "certificate_sha256": "f6f1954966dbc116ba6f5456ea9b6b6a181e4d46ed07e779f0a9733f4cd9a367",
+      "record_payload_bytes": 87951,
+      "certificate_payload_bytes": 2937,
+      "root_reconstruction_counts": {
+        "full_representatives": 4,
+        "full_covered_members": 6,
+        "compositional_representatives": 4,
+        "compositional_covered_members": 0
+      },
+      "representative_derivations_retained": 4,
+      "algebraic_member_map_checks": 6,
+      "exact_fallback_searches": 0,
+      "ns": {
+        "common_record_construction": 21289375.0,
+        "extra_transport_certificate_construction": 1207375.0,
+        "template_certificate_check": 1451792.0,
+        "full_existing_audit": 26871042.0,
+        "compositional_audit_prechecked_template": 22613667.0,
+        "fresh_compositional_audit_including_template_check": 24134417.0,
+        "repeated_template_plan_inspection": 496041.7,
+        "repeated_same_record_receipt_inspection": 486510.4,
+        "repeated_equal_copied_record_receipt_inspection": 477318.75,
+        "changed_record_invalidation": 488077.05
+      },
+      "memory_bytes": {
+        "common_record_construction_python_peak": 1681944,
+        "extra_certificate_construction_python_peak": 56045,
+        "template_check_python_peak": 61904,
+        "full_audit_python_peak": 955623,
+        "fresh_compositional_audit_python_peak": 957959,
+        "repeated_receipt_check_python_peak": 32238
+      },
+      "fresh_audit_speedup": 1.1133909719053914,
+      "prechecked_template_audit_speedup": 1.1882655740884485,
+      "first_use_total_speedup": 1.0327945899359543
+    },
+    {
+      "workload": "CHON_C8_OH4",
+      "configurations": 70,
+      "orbits": 38,
+      "structural_contract_classes": 38,
+      "generators": 1,
+      "checked_transition_relations": 2,
+      "checked_site_color_cases": 16,
+      "same_record_sha256": "62f0e1d8c930566495882ab12fd60010f353dd269b39365c01bc920c1fd367ed",
+      "certificate_sha256": "5e43651d91fcad0d62286eccb15c7d229c35d0bcdcb436f946da491365c55c16",
+      "record_payload_bytes": 1959638,
+      "certificate_payload_bytes": 5419,
+      "root_reconstruction_counts": {
+        "full_representatives": 38,
+        "full_covered_members": 70,
+        "compositional_representatives": 38,
+        "compositional_covered_members": 0
+      },
+      "representative_derivations_retained": 38,
+      "algebraic_member_map_checks": 70,
+      "exact_fallback_searches": 0,
+      "ns": {
+        "common_record_construction": 447691000.0,
+        "extra_transport_certificate_construction": 2583125.0,
+        "template_certificate_check": 2483750.0,
+        "full_existing_audit": 533632125.0,
+        "compositional_audit_prechecked_template": 439191583.0,
+        "fresh_compositional_audit_including_template_check": 447271416.0,
+        "repeated_template_plan_inspection": 535027.1,
+        "repeated_same_record_receipt_inspection": 494956.25,
+        "repeated_equal_copied_record_receipt_inspection": 542064.55,
+        "changed_record_invalidation": 466533.35
+      },
+      "memory_bytes": {
+        "common_record_construction_python_peak": 33220753,
+        "extra_certificate_construction_python_peak": 104542,
+        "template_check_python_peak": 118953,
+        "full_audit_python_peak": 16624581,
+        "fresh_compositional_audit_python_peak": 16529841,
+        "repeated_receipt_check_python_peak": 32238
+      },
+      "fresh_audit_speedup": 1.1930834520397788,
+      "prechecked_template_audit_speedup": 1.2150326774363525,
+      "first_use_total_speedup": 1.0933407611904118
+    }
+  ]
+}

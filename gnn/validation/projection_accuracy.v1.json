@@ -1,0 +1,2368 @@
+{
+  "study_version": "projection-accuracy-challenge-v1",
+  "definitions": {
+    "study": "projection-accuracy-challenge-v1",
+    "study_sha256": "849d4b67e412695b29b6b229a42c0b1854e7ed48bfa10ab99a5006dfeda14f29",
+    "reference_sha256": "4ec72e4786325e1e8262efd796de08cacacd111545810f478a9aa7adc1f5359b",
+    "diagnostic_helpers": {
+      "reuse_analysis.py": "813866079087d279cf1145976e1f5ed6ef7b17205e6ec05550a35e61cf84c96b",
+      "reuse_benchmark.py": "f3cd141ae9c0ef633053b9dce8771bdd89cf402c41a87bd8621eaa0b006a0e0d",
+      "grammar_benchmark.py": "c4aa1384a72bcfc4794ff396585e7d8c76dee2cb24a12941adee6d0d4f0a9d0d"
+    },
+    "numerical_and_observable_checks": {
+      "version": "rational-rigid-error-propagation-v1",
+      "checker_sha256": "d04bdbbe7a44cb2fd08e089f34a6c35c4759e8f7e01591ac6e555f3a09f8b5ff",
+      "observable": {
+        "version": "exact-context-obligations-v1",
+        "checker_sha256": "02f98e28a849948a9e6743c0e6d57f092219b8ca17216cba4f6c015b4f4d7277",
+        "transport": {
+          "certificate": "local-gadget-generator-transport-v1",
+          "scheme": "free-terminal-gadgets-deterministic-cap-v1",
+          "group_proof": "finite-generator-transition-proof-v1",
+          "audit": "bound-compositional-symmetry-audit-v1",
+          "checker_sha256": "0437fc662899c3a8a2b4be5b6e3209e737605a486e5f7142322a7c365169ce2e",
+          "legacy": {
+            "group": "explicit-permutation-groups-v1",
+            "action": "typed-molecular-site-actions-v1",
+            "production": "restricted-symmetry-constructions-v1",
+            "evidence": "independent-orbit-construction-evidence-v1",
+            "source_sha256": "e73ab59a901c05451793284307c3f7097d49444ad2395b8b0df831615305f9d0",
+            "derivation": {
+              "grammar_version": "neutral-chon-trees-v1",
+              "definition_digest": "5218c1cde7232e7a8f1ee48a0b05eba9ea9db8338098b96b9047ee67daae9d40",
+              "verification_version": "chemical-derivation-replay-v1",
+              "checker_digest": "e41e2c830022301ac3b2a545d80678c9e28755933e87a184cb1348922900d2d6"
+            }
+          }
+        },
+        "rigid": {
+          "chain": "rigid-chain-v1",
+          "checker": "rational-so3-binary64-replay-v1",
+          "observable": "exact-pairwise-squared-distance-v1",
+          "relation": "active-rigid-identity-atom-map-v1",
+          "source_digest": "6d330e61c5aeb595a37926b977f155998a6605e23bc3b057a4cdbfa94793d156"
+        }
+      }
+    },
+    "inference_semantics": "92144bada08a272adc2ee404ca266912f066290b7e2c905e85646bf60c523285"
+  },
+  "references": {
+    "version": "chemical-distinction-references-v1",
+    "legal_designation": "Not a Contribution under Apache License 2.0",
+    "sources": {
+      "constitutional_isomer_definition": {
+        "url": "https://goldbook.iupac.org/terms/view/C01285",
+        "fact": "IUPAC explicitly lists CH3OCH3 and CH3CH2OH as constitutional isomers.",
+        "use": "Independent negative constitutional-equivalence label for dimethyl ether and ethanol."
+      },
+      "enantiomer_definition": {
+        "url": "https://goldbook.iupac.org/terms/view/E02069",
+        "fact": "Enantiomers are non-superposable mirror-related molecular entities.",
+        "use": "Terminological reference; ideal labeled-tetrahedron tests use exact determinants, not CIP assignment."
+      },
+      "context_specific_enantioselectivity": {
+        "url": "https://pubmed.ncbi.nlm.nih.gov/28656349/",
+        "doi": "10.1007/s00018-017-2576-z",
+        "fact": "Geithe et al. report enantiomer-selective carvone receptor responses and receptor-specific differences in cell-based functional studies.",
+        "use": "External counterexample to universal behavioral equivalence. Carvone is outside the supported grammar; no response values, assay labels for our fixtures, or toxicology validation are imported."
+      },
+      "benzene_position_identity": {
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK600885/table/ch4.tab1/?report=objectonly",
+        "fact": "Chemical identity table distinguishes ortho (1,2), meta (1,3), and para (1,4) dichlorobenzene.",
+        "use": "Constitutional positional-isomer controls only; no toxicological measurements are used."
+      }
+    },
+    "constitutional_cases": [
+      {
+        "id": "ethanol_reindex",
+        "left": "ethanol",
+        "right": "ethanol_reindexed",
+        "equal": true,
+        "basis": "Explicit atom reindexing of one constitution."
+      },
+      {
+        "id": "ethanol_alternate_recipe",
+        "left": "ethanol",
+        "right": "ethanol_other_recipe",
+        "equal": true,
+        "basis": "Two explicit construction paths produce CH3CH2OH."
+      },
+      {
+        "id": "ethanol_vs_dimethyl_ether",
+        "left": "ethanol",
+        "right": "dimethyl_ether",
+        "equal": false,
+        "basis": "IUPAC constitutional-isomer example; an O-H bond versus two O-C bonds."
+      }
+    ],
+    "limitations": [
+      "References supply distinctions, not a QSAR endpoint training or test set.",
+      "No experimental receptor, solvation, toxicity, or biological uncertainty calibration is performed.",
+      "Ideal geometry fixtures are synthetic, not experimentally established conformers."
+    ]
+  },
+  "constitutional": {
+    "chemical_cases": [
+      {
+        "id": "ethanol_reindex",
+        "reference_kind": "independent-chemical-or-representation-reference",
+        "reference_equal": true,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "equivalent",
+          "reason": "Full atom/bond bijection only; no stereo, geometry or behavior conclusion.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "f559e72d82869d2a1c1c36e94ffdf927b41d2e441965df1b1721e39abfebdcb2",
+        "right_digest": "8d87f7a99a756b6f53cd3a7d29220e5d17d7dea82ef1a376fde254cd551f89c8"
+      },
+      {
+        "id": "ethanol_alternate_recipe",
+        "reference_kind": "independent-chemical-or-representation-reference",
+        "reference_equal": true,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "equivalent",
+          "reason": "Full atom/bond bijection only; no stereo, geometry or behavior conclusion.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "f559e72d82869d2a1c1c36e94ffdf927b41d2e441965df1b1721e39abfebdcb2",
+        "right_digest": "b11fd63474ccdbd578bb38db6db8118cbc8c6edb88d10e9b2a385007de95edfe"
+      },
+      {
+        "id": "ethanol_vs_dimethyl_ether",
+        "reference_kind": "independent-chemical-or-representation-reference",
+        "reference_equal": false,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "not_equivalent",
+          "reason": "Different exact labeled constitutions.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "f559e72d82869d2a1c1c36e94ffdf927b41d2e441965df1b1721e39abfebdcb2",
+        "right_digest": "699197e75398c6d39e4a856525db3da69232898a1d6f9d6edfe5a40c2f10c57c"
+      },
+      {
+        "id": "benzene_separation_1_vs_2",
+        "reference_kind": "independent-position-reference",
+        "reference_equal": false,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "not_equivalent",
+          "reason": "Different exact labeled constitutions.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "84b2ec180f0c03e2fa1b844c091aab0b68eb4d03dd911422f6ce5e58076b93ce",
+        "right_digest": "6d11b3962d2c35f44ed12df322144278dd3693c9d66f5fb45ec101fd09ac14c4"
+      },
+      {
+        "id": "benzene_separation_1_vs_3",
+        "reference_kind": "independent-position-reference",
+        "reference_equal": false,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "not_equivalent",
+          "reason": "Different exact labeled constitutions.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "84b2ec180f0c03e2fa1b844c091aab0b68eb4d03dd911422f6ce5e58076b93ce",
+        "right_digest": "cd8a41f12d0026d6b70297d765064bc267501874bb2181bc1e474e0a555fc14a"
+      },
+      {
+        "id": "benzene_separation_2_vs_3",
+        "reference_kind": "independent-position-reference",
+        "reference_equal": false,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "not_equivalent",
+          "reason": "Different exact labeled constitutions.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "6d11b3962d2c35f44ed12df322144278dd3693c9d66f5fb45ec101fd09ac14c4",
+        "right_digest": "cd8a41f12d0026d6b70297d765064bc267501874bb2181bc1e474e0a555fc14a"
+      }
+    ],
+    "graph_attribute_adversaries": [
+      {
+        "id": "synthetic_single_bond_label_change",
+        "reference_kind": "synthetic-attribute-not-chemical-validity",
+        "reference_equal": false,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "not_equivalent",
+          "reason": "Different exact labeled constitutions.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "f559e72d82869d2a1c1c36e94ffdf927b41d2e441965df1b1721e39abfebdcb2",
+        "right_digest": "b11da81f03b26ef286d1ff8d035c3d164da71ec34fee15072fecda289b69c025"
+      },
+      {
+        "id": "synthetic_single_charge_label_change",
+        "reference_kind": "synthetic-attribute-not-chemical-validity",
+        "reference_equal": false,
+        "assessment": {
+          "scope": "labeled-constitution",
+          "status": "not_equivalent",
+          "reason": "Different exact labeled constitutions.",
+          "mathematical_preservation": null,
+          "numerical_agreement": null,
+          "version": "exact-context-obligations-v1"
+        },
+        "left_digest": "f559e72d82869d2a1c1c36e94ffdf927b41d2e441965df1b1721e39abfebdcb2",
+        "right_digest": "f3fc1df9776942c12a334eecccdb81b0ae8d4cd71ff4101e9fb15866cccab0b0"
+      }
+    ],
+    "chemical_metrics": {
+      "true_equivalence": 2,
+      "true_distinction": 4,
+      "false_equivalence": 0,
+      "false_rejection": 0,
+      "reference_positive": 2,
+      "reference_negative": 4,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 6,
+      "known_cases": 6,
+      "known_reference_coverage": 1.0
+    },
+    "attribute_metrics": {
+      "true_equivalence": 0,
+      "true_distinction": 2,
+      "false_equivalence": 0,
+      "false_rejection": 0,
+      "reference_positive": 0,
+      "reference_negative": 2,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 2,
+      "known_cases": 2,
+      "known_reference_coverage": 1.0
+    },
+    "unsupported_scientific_claims": {
+      "true_equivalence": 0,
+      "true_distinction": 0,
+      "false_equivalence": 0,
+      "false_rejection": 0,
+      "reference_positive": 0,
+      "reference_negative": 0,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 2,
+      "unsupported_unknown": 2,
+      "unscored_claims": 0,
+      "answered_known": 0,
+      "known_cases": 0,
+      "known_reference_coverage": null
+    },
+    "deliberately_unsafe_baselines": {
+      "formula_only": {
+        "true_equivalence": 2,
+        "true_distinction": 0,
+        "false_equivalence": 6,
+        "false_rejection": 0,
+        "reference_positive": 2,
+        "reference_negative": 6,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 8,
+        "known_cases": 8,
+        "known_reference_coverage": 1.0
+      },
+      "literal_order_only": {
+        "true_equivalence": 0,
+        "true_distinction": 6,
+        "false_equivalence": 0,
+        "false_rejection": 2,
+        "reference_positive": 2,
+        "reference_negative": 6,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 8,
+        "known_cases": 8,
+        "known_reference_coverage": 1.0
+      }
+    },
+    "ontology_memberships": {
+      "ethanol": [
+        "chem:carbon",
+        "chem:molecule",
+        "chem:oxygen",
+        "group:OH",
+        "group:alcohol"
+      ],
+      "dimethyl_ether": [
+        "chem:carbon",
+        "chem:molecule",
+        "chem:oxygen",
+        "group:ether"
+      ]
+    },
+    "derivation_digests": {
+      "ethanol": "356f4924f7ebc74ef9c65bc3b5951ef863969d83c294c934c79cc1955521c9f3",
+      "dimethyl_ether": "611e5007a18543b19ae4085f4f86b6aed3736ef8388d47de69d2be8b96225b55",
+      "ethanol_other_recipe": "1f70809a5655a317dad674a1f496c0063c900207c1d184b49c7d905b3792c6ed"
+    }
+  },
+  "context_symmetry": {
+    "tetrahedral_inventory_group_order": 24,
+    "tetrahedral_handed_group_order": 12,
+    "handed_pairs": {
+      "true_equivalence": 132,
+      "true_distinction": 144,
+      "false_equivalence": 0,
+      "false_rejection": 0,
+      "reference_positive": 132,
+      "reference_negative": 144,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 276,
+      "known_cases": 276,
+      "known_reference_coverage": 1.0
+    },
+    "unsafe_graph_only_stereo": {
+      "true_equivalence": 132,
+      "true_distinction": 0,
+      "false_equivalence": 144,
+      "false_rejection": 0,
+      "reference_positive": 132,
+      "reference_negative": 144,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 276,
+      "known_cases": 276,
+      "known_reference_coverage": 1.0
+    },
+    "context_switch_example": {
+      "inventory": "equivalent",
+      "handed": "not_equivalent",
+      "mismatched_context": "unsupported"
+    },
+    "benzene_base_group_order": 12,
+    "anchored_group_order": 2,
+    "anchored_pairs": {
+      "true_equivalence": 30,
+      "true_distinction": 80,
+      "false_equivalence": 0,
+      "false_rejection": 0,
+      "reference_positive": 100,
+      "reference_negative": 80,
+      "unsupported_positive": 70,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 110,
+      "known_cases": 180,
+      "known_reference_coverage": 0.6111111111111112
+    },
+    "unsafe_unchanged_group": {
+      "true_equivalence": 100,
+      "true_distinction": 0,
+      "false_equivalence": 80,
+      "false_rejection": 0,
+      "reference_positive": 100,
+      "reference_negative": 80,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 180,
+      "known_cases": 180,
+      "known_reference_coverage": 1.0
+    },
+    "overlapping_ontology_group_agreement": true,
+    "exclusion_witnesses": [
+      {
+        "permutation": [
+          1,
+          0,
+          5,
+          4,
+          3,
+          2
+        ],
+        "source": [
+          "H",
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "Cl",
+          "H",
+          "H",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        "source": [
+          "H",
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "H",
+          "Cl"
+        ]
+      },
+      {
+        "permutation": [
+          2,
+          1,
+          0,
+          5,
+          4,
+          3
+        ],
+        "source": [
+          "H",
+          "H",
+          "Cl",
+          "H",
+          "H",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "H",
+          "Cl",
+          "H",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ],
+        "source": [
+          "H",
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          3,
+          2,
+          1,
+          0,
+          5,
+          4
+        ],
+        "source": [
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "H",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          3,
+          4,
+          5,
+          0,
+          1,
+          2
+        ],
+        "source": [
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "H",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "Cl",
+          "H",
+          "H",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          4,
+          3,
+          2,
+          1,
+          0,
+          5
+        ],
+        "source": [
+          "H",
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "H",
+          "Cl"
+        ]
+      },
+      {
+        "permutation": [
+          4,
+          5,
+          0,
+          1,
+          2,
+          3
+        ],
+        "source": [
+          "H",
+          "H",
+          "Cl",
+          "H",
+          "H",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "H",
+          "Cl",
+          "H",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          5,
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source": [
+          "H",
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "H"
+        ]
+      },
+      {
+        "permutation": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "source": [
+          "H",
+          "H",
+          "H",
+          "H",
+          "Cl",
+          "Cl"
+        ],
+        "target": [
+          "Cl",
+          "Cl",
+          "H",
+          "H",
+          "H",
+          "H"
+        ]
+      }
+    ],
+    "source_certificate_digests": {
+      "tetrahedral": "cf10da2a80ab2a9cf1de306fc048781701311796a4b13c096f9b625c6854ce5d",
+      "benzene": "b406cd79c87e65de5b49ae849ce13abc25ed755290176d0b831d47fac3a37754"
+    },
+    "contexts_are_analytic_not_empirical_assays": true
+  },
+  "geometry_and_error": {
+    "assessments": {
+      "integer_rigid": {
+        "scope": "specified-geometric-observable",
+        "status": "equivalent",
+        "reason": "Exact actual-coordinate realization and observable equality; no floating routine/behavioral guarantee.",
+        "mathematical_preservation": true,
+        "numerical_agreement": true,
+        "version": "exact-context-obligations-v1"
+      },
+      "rational_rotation_16": {
+        "scope": "specified-geometric-observable",
+        "status": "not_equivalent",
+        "reason": "Ideal invariant holds, but binary64 execution violates exact observable equality.",
+        "mathematical_preservation": true,
+        "numerical_agreement": false,
+        "version": "exact-context-obligations-v1"
+      },
+      "large_translation_roundtrip": {
+        "scope": "specified-geometric-observable",
+        "status": "not_equivalent",
+        "reason": "Ideal invariant holds, but binary64 execution violates exact observable equality.",
+        "mathematical_preservation": true,
+        "numerical_agreement": false,
+        "version": "exact-context-obligations-v1"
+      },
+      "axis_cycle": {
+        "scope": "specified-geometric-observable",
+        "status": "equivalent",
+        "reason": "Exact actual-coordinate realization and observable equality; no floating routine/behavioral guarantee.",
+        "mathematical_preservation": true,
+        "numerical_agreement": true,
+        "version": "exact-context-obligations-v1"
+      }
+    },
+    "numerical_error_ledgers": {
+      "integer_rigid": {
+        "version": "rational-rigid-error-propagation-v1",
+        "record_digest": "a90148ede70281b354a00bb96dc3ac29cc9f47e739da639138028bd693193559",
+        "steps": [
+          {
+            "index": 0,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "operator_norm_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "propagated_bound_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "max_squared_distance_error": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "index": 1,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "operator_norm_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "propagated_bound_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "max_squared_distance_error": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "reference": "exact intended composition starting at stored binary64 inputs",
+        "coordinate_error_amplification_from_first_nonzero": null,
+        "numerical_bound_final": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "model_error_bound": null,
+        "biological_variability_bound": null,
+        "initial_measurement_uncertainty": null,
+        "total_scientific_error_bound": null,
+        "prediction_reuse_authorized": false
+      },
+      "rational_rotation_16": {
+        "version": "rational-rigid-error-propagation-v1",
+        "record_digest": "6e2946822be55ec2afd208e86aba3e462a582eb88a9384315cce17d5a1969f6d",
+        "steps": [
+          {
+            "index": 0,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "27021597764222976"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "1",
+              "denominator": "27021597764222976"
+            },
+            "propagated_bound_inf": {
+              "numerator": "1",
+              "denominator": "27021597764222976"
+            },
+            "max_squared_distance_error": {
+              "numerator": "36028797018963967",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "45035996273704963",
+              "denominator": "182541686432865033815525261574144"
+            }
+          },
+          {
+            "index": 1,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "18014398509481984"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "1",
+              "denominator": "10133099161583616"
+            },
+            "propagated_bound_inf": {
+              "numerator": "19",
+              "denominator": "162129586585337856"
+            },
+            "max_squared_distance_error": {
+              "numerator": "48038396025285287",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "570455952800262947",
+              "denominator": "730166745731460135262101046296576"
+            }
+          },
+          {
+            "index": 2,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "9007199254740992"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "233",
+              "denominator": "1215971899390033920"
+            },
+            "propagated_bound_inf": {
+              "numerator": "149",
+              "denominator": "486388759756013568"
+            },
+            "max_squared_distance_error": {
+              "numerator": "522550996763936575",
+              "denominator": "1298074214633706907132624082305024"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "52788192432285410783",
+              "denominator": "32857503557915706086794547083345920"
+            }
+          },
+          {
+            "index": 3,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "54043195528445952"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "6613",
+              "denominator": "36479156981701017600"
+            },
+            "propagated_bound_inf": {
+              "numerator": "193",
+              "denominator": "364791569817010176"
+            },
+            "max_squared_distance_error": {
+              "numerator": "145556339956614407",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "103047863873781615889",
+              "denominator": "30803909585545974456369887890636800"
+            }
+          },
+          {
+            "index": 4,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "7",
+              "denominator": "135107988821114880"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "3961",
+              "denominator": "13679683868137881600"
+            },
+            "propagated_bound_inf": {
+              "numerator": "10217",
+              "denominator": "10943747094510305280"
+            },
+            "max_squared_distance_error": {
+              "numerator": "172258571347261871",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "4381476299901433251465979",
+              "denominator": "748535002928767179289788275742474240000"
+            }
+          },
+          {
+            "index": 5,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "45035996273704960"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "291443",
+              "denominator": "1025976290110341120000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "25907",
+              "denominator": "16415620641765457920"
+            },
+            "max_squared_distance_error": {
+              "numerator": "45595436014083367",
+              "denominator": "81129638414606681695789005144064"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "81326154882695624766043151",
+              "denominator": "8421018782948630767010118102102835200000"
+            }
+          },
+          {
+            "index": 6,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "11",
+              "denominator": "135107988821114880"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "3941221",
+              "denominator": "12311715481324093440000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "267089",
+              "denominator": "98493723850592747520"
+            },
+            "max_squared_distance_error": {
+              "numerator": "30798502980609319",
+              "denominator": "40564819207303340847894502572032"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "25565504574356319694828251187",
+              "denominator": "1515783380930753538061821258378510336000000"
+            }
+          },
+          {
+            "index": 7,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "13510798882111488"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "416148473",
+              "denominator": "923378661099307008000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "271463",
+              "denominator": "59096234310355648512"
+            },
+            "max_squared_distance_error": {
+              "numerator": "37653010289336443",
+              "denominator": "40564819207303340847894502572032"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "407122499260921958594723859947",
+              "denominator": "13642050428376781842556391325406593024000000"
+            }
+          },
+          {
+            "index": 8,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "11258999068426240"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "7900789933",
+              "denominator": "13850679916489605120000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "6865307",
+              "denominator": "886443514655334727680"
+            },
+            "max_squared_distance_error": {
+              "numerator": "5728631153338562535",
+              "denominator": "5192296858534827628530496329220096"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "38059479498357093235699250784161",
+              "denominator": "1023153782128258638191729349405494476800000000"
+            }
+          },
+          {
+            "index": 9,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "19",
+              "denominator": "540431955284459520"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "15448770383",
+              "denominator": "41552039749468815360000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "137680117",
+              "denominator": "10637322175864016732160"
+            },
+            "max_squared_distance_error": {
+              "numerator": "368266495981123903",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "182928425397956372896806892175005903",
+              "denominator": "2210012169397038658494135394715868069888000000000"
+            }
+          },
+          {
+            "index": 10,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "11",
+              "denominator": "135107988821114880"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "25834762873",
+              "denominator": "48693796581408768000000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "690998741",
+              "denominator": "31911966527592050196480"
+            },
+            "max_squared_distance_error": {
+              "numerator": "90573576390515423",
+              "denominator": "81129638414606681695789005144064"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "4931885046084296806011229736086286873",
+              "denominator": "33150182540955579877412030920738021048320000000000"
+            }
+          },
+          {
+            "index": 11,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "2565769350211",
+              "denominator": "4674604471815241728000000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "690998741",
+              "denominator": "19147179916555230117888"
+            },
+            "max_squared_distance_error": {
+              "numerator": "90573576390515423",
+              "denominator": "81129638414606681695789005144064"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "54760352619374776142207158513481081969",
+              "denominator": "298351642868600218896708278286642189434880000000000"
+            }
+          },
+          {
+            "index": 12,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "27021597764222976"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "319420093461811",
+              "denominator": "701190670772286259200000000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "3457119469",
+              "denominator": "57441539749665690353664"
+            },
+            "max_squared_distance_error": {
+              "numerator": "1531522504031282911",
+              "denominator": "1298074214633706907132624082305024"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "4705088466989860854348815458454041186213",
+              "denominator": "13425823929087009850351872522898898524569600000000000"
+            }
+          },
+          {
+            "index": 13,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "3",
+              "denominator": "45035996273704960"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "1351180089364073",
+              "denominator": "2103572012316858777600000000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "86485382353",
+              "denominator": "861623096244985355304960"
+            },
+            "max_squared_distance_error": {
+              "numerator": "217137249224672445",
+              "denominator": "162259276829213363391578010288128"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "5960588477792810086887899236618537512216823",
+              "denominator": "9062431152133731648987513952956756504084480000000000000"
+            }
+          },
+          {
+            "index": 14,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "29",
+              "denominator": "270215977642229760"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "83570515343839249",
+              "denominator": "157767900923764408320000000000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "432704323967",
+              "denominator": "2584869288734956065914880"
+            },
+            "max_squared_distance_error": {
+              "numerator": "391710305296814831",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "411168854074155340916226896687848783661090291",
+              "denominator": "407809401846017924204438127883054042683801600000000000000"
+            }
+          },
+          {
+            "index": 15,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "18014398509481984"
+            },
+            "operator_norm_inf": {
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "670007592303356677",
+              "denominator": "1183259256928233062400000000000000"
+            },
+            "propagated_bound_inf": {
+              "numerator": "432790417409",
+              "denominator": "1550921573240973639548928"
+            },
+            "max_squared_distance_error": {
+              "numerator": "425433911025318515",
+              "denominator": "324518553658426726783156020576256"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "5896206591838813889248200824204792794751690171",
+              "denominator": "3670284616614161317839943150947486384154214400000000000000"
+            }
+          }
+        ],
+        "reference": "exact intended composition starting at stored binary64 inputs",
+        "coordinate_error_amplification_from_first_nonzero": {
+          "numerator": "1351180089364073",
+          "denominator": "77847802734375"
+        },
+        "numerical_bound_final": {
+          "numerator": "432790417409",
+          "denominator": "1550921573240973639548928"
+        },
+        "model_error_bound": null,
+        "biological_variability_bound": null,
+        "initial_measurement_uncertainty": null,
+        "total_scientific_error_bound": null,
+        "prediction_reuse_authorized": false
+      },
+      "large_translation_roundtrip": {
+        "version": "rational-rigid-error-propagation-v1",
+        "record_digest": "9f867b3e6e9086a0874992da02a79b39817734ad390e84f977c643141c366cf8",
+        "steps": [
+          {
+            "index": 0,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "operator_norm_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "propagated_bound_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "max_squared_distance_error": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "16",
+              "denominator": "1"
+            }
+          },
+          {
+            "index": 1,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "operator_norm_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "propagated_bound_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "max_squared_distance_error": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "16",
+              "denominator": "1"
+            }
+          }
+        ],
+        "reference": "exact intended composition starting at stored binary64 inputs",
+        "coordinate_error_amplification_from_first_nonzero": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "numerical_bound_final": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "model_error_bound": null,
+        "biological_variability_bound": null,
+        "initial_measurement_uncertainty": null,
+        "total_scientific_error_bound": null,
+        "prediction_reuse_authorized": false
+      },
+      "axis_cycle": {
+        "version": "rational-rigid-error-propagation-v1",
+        "record_digest": "263e73bdd744446553620ee3c85ce14a064f8a6f6ab4baf6b2fdbfef16498dee",
+        "steps": [
+          {
+            "index": 0,
+            "bound_violations": 0,
+            "local_roundoff_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "operator_norm_inf": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "actual_reference_error_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "propagated_bound_inf": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "max_squared_distance_error": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "squared_distance_error_bound": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "reference": "exact intended composition starting at stored binary64 inputs",
+        "coordinate_error_amplification_from_first_nonzero": null,
+        "numerical_bound_final": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "model_error_bound": null,
+        "biological_variability_bound": null,
+        "initial_measurement_uncertainty": null,
+        "total_scientific_error_bound": null,
+        "prediction_reuse_authorized": false
+      }
+    },
+    "intrinsic_vs_external": {
+      "intrinsic": "equivalent",
+      "fixed_external_probe": "not_equivalent"
+    },
+    "mirror_reference": {
+      "volume6": {
+        "numerator": "-16",
+        "denominator": "1"
+      },
+      "mirror_volume6": {
+        "numerator": "16",
+        "denominator": "1"
+      },
+      "exact_pairwise_tables_equal": true,
+      "proper_rigid_superposition_possible": false
+    },
+    "unsafe_distance_only_stereo": {
+      "true_equivalence": 0,
+      "true_distinction": 0,
+      "false_equivalence": 2,
+      "false_rejection": 0,
+      "reference_positive": 0,
+      "reference_negative": 2,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 2,
+      "known_cases": 2,
+      "known_reference_coverage": 1.0
+    },
+    "near_degenerate": {
+      "epsilon": {
+        "numerator": "1",
+        "denominator": "4503599627370496"
+      },
+      "coordinate_change_inf": {
+        "numerator": "1",
+        "denominator": "2251799813685248"
+      },
+      "orientation_sign_change": 2,
+      "sign_sensitivity_ratio": {
+        "numerator": "4503599627370496",
+        "denominator": "1"
+      },
+      "interpretation": "Sign is ill-conditioned near planarity; this is not a physical conformer or biological uncertainty estimate."
+    },
+    "analytic_scalar_amplification": {
+      "gain": {
+        "numerator": "1048576",
+        "denominator": "1"
+      },
+      "input_observable_error": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "output_observable_error": {
+        "numerator": "1048576",
+        "denominator": "1"
+      },
+      "conditional_bound": {
+        "numerator": "16777216",
+        "denominator": "1"
+      },
+      "model_or_biological_calibration": false
+    },
+    "single_ulp_coordinate_perturbation": {
+      "coordinate_delta": {
+        "numerator": "1",
+        "denominator": "4503599627370496"
+      },
+      "exact_squared_distance_delta": {
+        "numerator": "9007199254740993",
+        "denominator": "20282409603651670423947251286016"
+      },
+      "rounded_eight_decimal_collision": true,
+      "unsafe_rounded_distance_equivalence": {
+        "true_equivalence": 0,
+        "true_distinction": 0,
+        "false_equivalence": 1,
+        "false_rejection": 0,
+        "reference_positive": 0,
+        "reference_negative": 1,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 1,
+        "known_cases": 1,
+        "known_reference_coverage": 1.0
+      },
+      "preservation_evidence": "No rigid/transformation certificate: a one-atom displacement is not a permitted equivalence rule."
+    },
+    "exact_propagation_bound_violations": 0,
+    "ideal_invariant_numerical_violations": 2,
+    "diagnostic_float64_distance_deviations": 1,
+    "diagnostic_float64_distance_delta": 2.0,
+    "floating_routine_invariance_was_never_authorized": true
+  },
+  "model_diagnostics": {
+    "model_commit": "0a65ce21f83b21f0",
+    "model_config": {
+      "in_dim": 13,
+      "hidden_dim": 32,
+      "num_classes": 2,
+      "num_layers": 2
+    },
+    "seed": 123,
+    "trained": false,
+    "execution_environment": {
+      "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "torch": "2.9.1",
+      "numpy": "2.3.4",
+      "build": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 201703\n  - clang 15.0.0\n  - OpenMP 201811\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: DEFAULT\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=5811a8d7da873dd699ff6687092c225caffcf1bb, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_XNNPACK -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.9.1, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n",
+      "threads": 1,
+      "interop_threads": 12,
+      "deterministic": true,
+      "device": "cpu",
+      "dtype": "float32",
+      "cpu_capability": "DEFAULT",
+      "processor": "arm",
+      "byteorder": "little",
+      "runtime_environment": {},
+      "mkldnn": true,
+      "mkldnn_deterministic": false,
+      "matmul_precision": "highest"
+    },
+    "projections": [
+      {
+        "projection_id": "identity",
+        "projection_digest": null,
+        "projection_descriptor": null,
+        "ethanol_logits": [
+          0.14396484196186066,
+          0.17326638102531433
+        ],
+        "dimethyl_ether_logits": [
+          0.1448865532875061,
+          0.17222151160240173
+        ],
+        "isomer_probe_values": [
+          0.3805983,
+          0.3805983
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.0010448694229125977,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_aromaticity",
+        "projection_digest": "015e5138ebc726ec5923b46c01451da13ad05714e10680edf0ed8b0da4869407",
+        "projection_descriptor": {
+          "projection_id": "assay_aromaticity",
+          "task": "toy aromatic motif sensitivity",
+          "assay_context": "emphasize aromatic flag and carbon scaffold",
+          "reference_frame": "restricted chemistry atom-feature frame",
+          "feature_weights": [
+            1.4,
+            0.4,
+            0.7,
+            0.7,
+            0.7,
+            0.4,
+            0.4,
+            0.4,
+            0.8,
+            1.0,
+            0.8,
+            2.5,
+            1.1
+          ],
+          "probe_weights": [
+            0.6,
+            0.0,
+            0.1,
+            0.1,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.2
+          ]
+        },
+        "ethanol_logits": [
+          0.13107791543006897,
+          0.18917205929756165
+        ],
+        "dimethyl_ether_logits": [
+          0.1307743638753891,
+          0.1879364252090454
+        ],
+        "isomer_probe_values": [
+          0.32809528,
+          0.32809528
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.0012356340885162354,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_charge",
+        "projection_digest": "3f8556abff1e9b13c5888d47cfdcdccb8327cda12747807f7c45a50c08e8b3d3",
+        "projection_descriptor": {
+          "projection_id": "assay_charge",
+          "task": "toy formal-charge sensitivity",
+          "assay_context": "emphasize formal charge features",
+          "reference_frame": "restricted chemistry atom-feature frame",
+          "feature_weights": [
+            0.9,
+            0.9,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            2.0,
+            1.0,
+            2.0,
+            0.8,
+            0.9
+          ],
+          "probe_weights": [
+            0.2,
+            0.1,
+            0.9,
+            1.0,
+            0.8,
+            0.7,
+            0.7,
+            0.7,
+            0.5,
+            0.0,
+            0.5,
+            0.1,
+            0.2
+          ]
+        },
+        "ethanol_logits": [
+          0.14127330482006073,
+          0.16800731420516968
+        ],
+        "dimethyl_ether_logits": [
+          0.14219503104686737,
+          0.1672045886516571
+        ],
+        "isomer_probe_values": [
+          0.18027778,
+          0.18027778
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.0009217262268066406,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_hydrogen_blind",
+        "projection_digest": "0a1cf328ce81e46a4e23a3d1521cfcbe8a7bcf3ee271ac7df5fa4343cb7c2884",
+        "projection_descriptor": {
+          "projection_id": "assay_hydrogen_blind",
+          "task": "toy hydrogen-collapsed chemistry fixture",
+          "assay_context": "collapse explicit hydrogen-count channel while retaining hetero/polar channels",
+          "reference_frame": "restricted chemistry atom-feature frame with H channel quotient",
+          "feature_weights": [
+            1.0,
+            0.0,
+            1.8,
+            2.0,
+            1.6,
+            1.7,
+            1.5,
+            1.5,
+            1.4,
+            1.0,
+            1.4,
+            0.8,
+            1.0
+          ],
+          "probe_weights": [
+            0.2,
+            0.0,
+            0.9,
+            1.0,
+            0.8,
+            0.7,
+            0.7,
+            0.7,
+            0.5,
+            0.0,
+            0.5,
+            0.1,
+            0.2
+          ]
+        },
+        "ethanol_logits": [
+          0.12381789088249207,
+          0.18767467141151428
+        ],
+        "dimethyl_ether_logits": [
+          0.12392657995223999,
+          0.18587884306907654
+        ],
+        "isomer_probe_values": [
+          0.17112875,
+          0.17112875
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.0017958283424377441,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_hydrophobicity",
+        "projection_digest": "7a8a93a5feea3881d204d1dd9f731875c5051d5bb1a2ae9319f71b2eaeb0332c",
+        "projection_descriptor": {
+          "projection_id": "assay_hydrophobicity",
+          "task": "toy hydrophobic scaffold sensitivity",
+          "assay_context": "emphasize carbon/hydrogen channels; de-emphasize hetero atoms",
+          "reference_frame": "restricted chemistry atom-feature frame",
+          "feature_weights": [
+            1.8,
+            1.4,
+            0.5,
+            0.5,
+            0.6,
+            0.4,
+            0.4,
+            0.4,
+            0.8,
+            1.0,
+            0.8,
+            1.0,
+            1.0
+          ],
+          "probe_weights": [
+            0.61,
+            0.0,
+            0.1,
+            0.1,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.98,
+            0.2
+          ]
+        },
+        "ethanol_logits": [
+          0.15141895413398743,
+          0.16538739204406738
+        ],
+        "dimethyl_ether_logits": [
+          0.15252767503261566,
+          0.1643681526184082
+        ],
+        "isomer_probe_values": [
+          0.3302977,
+          0.3302977
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.0011087208986282349,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_polarity",
+        "projection_digest": "780536bfe5673695762ce657748ce3005b1a881d908eecc8a1de6f801a8a88c7",
+        "projection_descriptor": {
+          "projection_id": "assay_polarity",
+          "task": "toy hetero/polarity sensitivity",
+          "assay_context": "emphasize hetero atoms and formal charge channels",
+          "reference_frame": "restricted chemistry atom-feature frame",
+          "feature_weights": [
+            0.8,
+            0.5,
+            1.8,
+            2.0,
+            1.6,
+            1.7,
+            1.5,
+            1.5,
+            1.4,
+            1.0,
+            1.4,
+            0.8,
+            1.0
+          ],
+          "probe_weights": [
+            0.2,
+            0.1,
+            0.9,
+            1.0,
+            0.8,
+            0.7,
+            0.7,
+            0.7,
+            0.5,
+            0.0,
+            0.5,
+            0.1,
+            0.2
+          ]
+        },
+        "ethanol_logits": [
+          0.13519299030303955,
+          0.18051265180110931
+        ],
+        "dimethyl_ether_logits": [
+          0.13560181856155396,
+          0.17886196076869965
+        ],
+        "isomer_probe_values": [
+          0.18027778,
+          0.18027778
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.001650691032409668,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_size",
+        "projection_digest": "5037ad6ae6d82fd623d078ac143f40f948d0dca01f14c78ce240d2eb5a5cbd87",
+        "projection_descriptor": {
+          "projection_id": "assay_size",
+          "task": "toy size/connectivity sensitivity",
+          "assay_context": "emphasize explicit degree / structural size features",
+          "reference_frame": "graph connectivity frame",
+          "feature_weights": [
+            1.2,
+            1.5,
+            0.7,
+            1.1,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.8,
+            2.2
+          ],
+          "probe_weights": [
+            0.2,
+            0.3,
+            0.0,
+            0.1,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.1,
+            1.0
+          ]
+        },
+        "ethanol_logits": [
+          0.13808199763298035,
+          0.22929279506206512
+        ],
+        "dimethyl_ether_logits": [
+          0.1394815742969513,
+          0.22557209432125092
+        ],
+        "isomer_probe_values": [
+          1.21962964,
+          1.21962964
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.003720700740814209,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      },
+      {
+        "projection_id": "assay_topology",
+        "projection_digest": "ebdf1b00bb2bc240569882ca21db5f5c73ea47818cc6586bfed5dcb81636b54b",
+        "projection_descriptor": {
+          "projection_id": "assay_topology",
+          "task": "toy topology motif sensitivity",
+          "assay_context": "emphasize structural degree and leaf-like channels",
+          "reference_frame": "synthetic graph structural-feature frame",
+          "feature_weights": [
+            1.0,
+            1.7,
+            0.8,
+            1.8,
+            0.9,
+            0.9,
+            0.9,
+            0.9,
+            1.0,
+            1.0,
+            1.0,
+            0.7,
+            1.8
+          ],
+          "probe_weights": [
+            0.2,
+            0.3,
+            0.0,
+            0.1,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.1,
+            1.0
+          ]
+        },
+        "ethanol_logits": [
+          0.14366324245929718,
+          0.20866289734840393
+        ],
+        "dimethyl_ether_logits": [
+          0.14343464374542236,
+          0.20639601349830627
+        ],
+        "isomer_probe_values": [
+          1.21962964,
+          1.21962964
+        ],
+        "isomer_probe_collision": true,
+        "isomer_logit_bitwise_equal": false,
+        "isomer_logit_max_abs_difference": 0.0022668838500976562,
+        "mirror_inputs_bitwise_equal": true,
+        "mirror_logits_bitwise_equal": true
+      }
+    ],
+    "reordered_numerical_controls": [
+      {
+        "source_index": 8,
+        "target_index": 9,
+        "legacy": {
+          "bitwise_equal": false,
+          "max_abs_logit_difference": 2.9802322387695312e-08,
+          "differing_words": 1,
+          "argmax_equal": true
+        },
+        "canonical": {
+          "bitwise_equal": true,
+          "max_abs_logit_difference": 0.0,
+          "differing_words": 0,
+          "argmax_equal": true
+        },
+        "aligned_stage_numerical_differences": {
+          "features": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "normalized_adj": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "edge_attr": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "message_matrix": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.aggregate": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.affine": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.activation": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer1.aggregate": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer1.affine": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer1.activation": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "pool": {
+            "differing_float32_words": 2,
+            "max_absolute_difference": 2.9802322387695312e-08
+          },
+          "logits": {
+            "differing_float32_words": 1,
+            "max_absolute_difference": 2.9802322387695312e-08
+          }
+        },
+        "first_aligned_difference": "pool",
+        "canonical_all_stages_bitwise_equal": true,
+        "peak_stage_error_over_first_nonzero": 1.0,
+        "stage_ratio_scope": "Descriptive arithmetic differences across uncalibrated layer units, not an endpoint/model-error bound."
+      },
+      {
+        "source_index": 24,
+        "target_index": 25,
+        "legacy": {
+          "bitwise_equal": false,
+          "max_abs_logit_difference": 1.4901161193847656e-08,
+          "differing_words": 1,
+          "argmax_equal": true
+        },
+        "canonical": {
+          "bitwise_equal": true,
+          "max_abs_logit_difference": 0.0,
+          "differing_words": 0,
+          "argmax_equal": true
+        },
+        "aligned_stage_numerical_differences": {
+          "features": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "normalized_adj": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "edge_attr": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "message_matrix": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.aggregate": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.affine": {
+            "differing_float32_words": 21,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "layer0.activation": {
+            "differing_float32_words": 11,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "layer1.aggregate": {
+            "differing_float32_words": 9,
+            "max_absolute_difference": 2.9802322387695312e-08
+          },
+          "layer1.affine": {
+            "differing_float32_words": 55,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "layer1.activation": {
+            "differing_float32_words": 26,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "pool": {
+            "differing_float32_words": 5,
+            "max_absolute_difference": 2.9802322387695312e-08
+          },
+          "logits": {
+            "differing_float32_words": 1,
+            "max_absolute_difference": 1.4901161193847656e-08
+          }
+        },
+        "first_aligned_difference": "layer0.affine",
+        "canonical_all_stages_bitwise_equal": true,
+        "peak_stage_error_over_first_nonzero": 1.0,
+        "stage_ratio_scope": "Descriptive arithmetic differences across uncalibrated layer units, not an endpoint/model-error bound."
+      },
+      {
+        "source_index": 24,
+        "target_index": 27,
+        "legacy": {
+          "bitwise_equal": false,
+          "max_abs_logit_difference": 1.4901161193847656e-08,
+          "differing_words": 1,
+          "argmax_equal": true
+        },
+        "canonical": {
+          "bitwise_equal": true,
+          "max_abs_logit_difference": 0.0,
+          "differing_words": 0,
+          "argmax_equal": true
+        },
+        "aligned_stage_numerical_differences": {
+          "features": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "normalized_adj": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "edge_attr": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "message_matrix": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.aggregate": {
+            "differing_float32_words": 0,
+            "max_absolute_difference": 0.0
+          },
+          "layer0.affine": {
+            "differing_float32_words": 21,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "layer0.activation": {
+            "differing_float32_words": 11,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "layer1.aggregate": {
+            "differing_float32_words": 7,
+            "max_absolute_difference": 5.960464477539063e-08
+          },
+          "layer1.affine": {
+            "differing_float32_words": 47,
+            "max_absolute_difference": 4.470348358154297e-08
+          },
+          "layer1.activation": {
+            "differing_float32_words": 21,
+            "max_absolute_difference": 3.725290298461914e-08
+          },
+          "pool": {
+            "differing_float32_words": 4,
+            "max_absolute_difference": 1.4901161193847656e-08
+          },
+          "logits": {
+            "differing_float32_words": 1,
+            "max_absolute_difference": 1.4901161193847656e-08
+          }
+        },
+        "first_aligned_difference": "layer0.affine",
+        "canonical_all_stages_bitwise_equal": true,
+        "peak_stage_error_over_first_nonzero": 1.0,
+        "stage_ratio_scope": "Descriptive arithmetic differences across uncalibrated layer units, not an endpoint/model-error bound."
+      }
+    ],
+    "same_molecule_projection_switches": [
+      {
+        "source": "identity",
+        "target": "assay_aromaticity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.015905678272247314,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "identity",
+        "target": "assay_charge",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.005259066820144653,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "identity",
+        "target": "assay_hydrogen_blind",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.02014695107936859,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "identity",
+        "target": "assay_hydrophobicity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.007878988981246948,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "identity",
+        "target": "assay_polarity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.008771851658821106,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "identity",
+        "target": "assay_size",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.05602641403675079,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "identity",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.0353965163230896,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_aromaticity",
+        "target": "assay_charge",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.021164745092391968,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_aromaticity",
+        "target": "assay_hydrogen_blind",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.007260024547576904,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_aromaticity",
+        "target": "assay_hydrophobicity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.023784667253494263,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_aromaticity",
+        "target": "assay_polarity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.008659407496452332,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_aromaticity",
+        "target": "assay_size",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.04012073576450348,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_aromaticity",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.019490838050842285,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_charge",
+        "target": "assay_hydrogen_blind",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.019667357206344604,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_charge",
+        "target": "assay_hydrophobicity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.010145649313926697,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_charge",
+        "target": "assay_polarity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.012505337595939636,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_charge",
+        "target": "assay_size",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.06128548085689545,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_charge",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.04065558314323425,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrogen_blind",
+        "target": "assay_hydrophobicity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.02760106325149536,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrogen_blind",
+        "target": "assay_polarity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.011375099420547485,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrogen_blind",
+        "target": "assay_size",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.04161812365055084,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrogen_blind",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.02098822593688965,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrophobicity",
+        "target": "assay_polarity",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.016225963830947876,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrophobicity",
+        "target": "assay_size",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.06390540301799774,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_hydrophobicity",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.04327550530433655,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_polarity",
+        "target": "assay_size",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.04878014326095581,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_polarity",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.028150245547294617,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      },
+      {
+        "source": "assay_size",
+        "target": "assay_topology",
+        "logits_equal": false,
+        "max_abs_logit_difference": 0.020629897713661194,
+        "cross_context_preservation_contract": "unsupported; different feature lens/context"
+      }
+    ],
+    "unsafe_equal_probe_equivalence": {
+      "true_equivalence": 0,
+      "true_distinction": 0,
+      "false_equivalence": 8,
+      "false_rejection": 0,
+      "reference_positive": 0,
+      "reference_negative": 8,
+      "unsupported_positive": 0,
+      "unsupported_negative": 0,
+      "unknown_reference": 0,
+      "unsupported_unknown": 0,
+      "unscored_claims": 0,
+      "answered_known": 8,
+      "known_cases": 8,
+      "known_reference_coverage": 1.0
+    },
+    "representation_limit": "Identical graph inputs cannot encode opposite handedness or any 3D difference; no weights or feature-only projection can recover an omitted dimension.",
+    "balanced_synthetic_handedness_task_error_lower_bound": 0.5,
+    "lower_bound_scope": "Two equally weighted, graph-identical fixtures with opposite binary orientation labels; mathematical identifiability limit, NOT measured biological/model endpoint error.",
+    "model_error_estimate": null,
+    "biological_error_estimate": null,
+    "chemical_endpoint_accuracy_measured": false
+  },
+  "prediction_reuse_authorized": false,
+  "numerical_replay_reduction_authorized": false,
+  "chemical_or_toxicological_accuracy_improvement_established": false,
+  "model_uncertainty_estimate": null,
+  "biological_uncertainty_estimate": null,
+  "total_scientific_error_bound": null,
+  "scope": "Controlled distinction/invariant/collision tests, not an empirical QSAR accuracy or population-frequency study."
+}

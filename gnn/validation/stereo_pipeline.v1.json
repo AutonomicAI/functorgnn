@@ -1,0 +1,621 @@
+{
+  "validation_version": "stereo-input-information-preservation-v1",
+  "definitions": {
+    "validation": "stereo-input-information-preservation-v1",
+    "source_sha256": "8e3792327f67bee3ecb5e9233588f7a14b0cb1ff6310530ad02b68568e49be9a",
+    "preprocessing": {
+      "input_version": "explicit-stereo-15d-canonical-v1",
+      "feature_schema": "legacy13-assigned-mask-canonical-local-orientation-v1",
+      "source_sha256": "f4c0c2f55b499ec7efd440f29bcb484ac50efba09d2eeafb4513f2bcd06cde69",
+      "stereo": {
+        "schema": "3",
+        "profile": "single-carbon-explicit-H-F-Cl-Br-v1",
+        "convention": "right-handed-ligand-simplex-determinant-v1",
+        "geometry_policy": "interior-tetrahedron-relative-volume-and-interval-sign-v1",
+        "source_sha256": "252fd632635092545b118bdd2ece71f7f61494fe36c16923981fbce04d2ff8b6",
+        "rigid": {
+          "chain": "rigid-chain-v1",
+          "checker": "rational-so3-binary64-replay-v1",
+          "observable": "exact-pairwise-squared-distance-v1",
+          "relation": "active-rigid-identity-atom-map-v1",
+          "source_digest": "6d330e61c5aeb595a37926b977f155998a6605e23bc3b057a4cdbfa94793d156"
+        }
+      },
+      "legacy_inference_semantics": "92144bada08a272adc2ee404ca266912f066290b7e2c905e85646bf60c523285"
+    },
+    "rdkit_reference": "independent-rdkit-tetrahedral-controls-v1"
+  },
+  "validated_profile": "single-carbon-explicit-H-F-Cl-Br-v1",
+  "schema_version": "3",
+  "input_dimensions": {
+    "legacy": 13,
+    "opt_in_stereo": 15
+  },
+  "pipeline": {
+    "atom_reindex_serialization_canonicalization_projection_passes": 120,
+    "projections_per_reindexing": 8,
+    "prepared_input_roundtrips": 960,
+    "neighbor_order_convention_passes": 24,
+    "input_serialization_reconstruction_checked": true,
+    "unknown_stereo_distinct_from_assigned": true
+  },
+  "projection_results": [
+    {
+      "projection_id": "identity",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_aromaticity",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_charge",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_hydrogen_blind",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_hydrophobicity",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_polarity",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_size",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    },
+    {
+      "projection_id": "assay_topology",
+      "before": {
+        "true_equivalence": 132,
+        "true_distinction": 0,
+        "false_equivalence": 144,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "after": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "stereo_relation": {
+        "true_equivalence": 132,
+        "true_distinction": 144,
+        "false_equivalence": 0,
+        "false_rejection": 0,
+        "reference_positive": 132,
+        "reference_negative": 144,
+        "unsupported_positive": 0,
+        "unsupported_negative": 0,
+        "unknown_reference": 0,
+        "unsupported_unknown": 0,
+        "unscored_claims": 0,
+        "answered_known": 276,
+        "known_cases": 276,
+        "known_reference_coverage": 1.0
+      },
+      "mirror_prepared_inputs_distinct": true
+    }
+  ],
+  "abstentions": [
+    {
+      "case": "symmetric_ligands",
+      "status": "abstained",
+      "reason": "Ligands must be the four distinct directly attached H,F,Cl,Br atoms; symmetric/general ligands unsupported."
+    },
+    {
+      "case": "planar",
+      "status": "abstained",
+      "reason": "Degenerate or poorly separated tetrahedral geometry is outside the validated domain."
+    },
+    {
+      "case": "poorly_separated",
+      "status": "abstained",
+      "reason": "Degenerate or poorly separated tetrahedral geometry is outside the validated domain."
+    },
+    {
+      "case": "center_outside",
+      "status": "abstained",
+      "reason": "Degenerate or poorly separated tetrahedral geometry is outside the validated domain."
+    },
+    {
+      "case": "coincident",
+      "status": "abstained",
+      "reason": "Degenerate or poorly separated tetrahedral geometry is outside the validated domain."
+    },
+    {
+      "case": "uncertain_orientation",
+      "status": "abstained",
+      "reason": "Coordinate uncertainty permits both handedness assignments."
+    },
+    {
+      "case": "unspecified_endpoint_stereo",
+      "status": "abstained",
+      "reason": "Endpoint requires explicit supported stereo; unspecified is not assigned or achiral."
+    }
+  ],
+  "rdkit": {
+    "status": "completed",
+    "geometry_comparisons": 336,
+    "agreements": 336,
+    "disagreements": [],
+    "reference_checks_complete": true,
+    "version_requires_review": false,
+    "rdkit_version": "2026.03.1",
+    "smiles_controls": {
+      "reference_version": "independent-rdkit-tetrahedral-controls-v1",
+      "rdkit_version": "2026.03.1",
+      "validated_version": true,
+      "molecules": [
+        {
+          "source_smiles": "F[C@]([H])(Cl)Br",
+          "centers": [
+            {
+              "atom": 1,
+              "assignment": "R"
+            }
+          ],
+          "isomeric_smiles": "[H][C@@](F)(Cl)Br",
+          "constitution_smiles": "[H]C(F)(Cl)Br"
+        },
+        {
+          "source_smiles": "F[C@@]([H])(Cl)Br",
+          "centers": [
+            {
+              "atom": 1,
+              "assignment": "S"
+            }
+          ],
+          "isomeric_smiles": "[H][C@](F)(Cl)Br",
+          "constitution_smiles": "[H]C(F)(Cl)Br"
+        }
+      ]
+    },
+    "abstained_geometry_observations": {
+      "symmetric_ligands": [],
+      "planar": [
+        {
+          "atom": 0,
+          "assignment": "?"
+        }
+      ],
+      "poorly_separated": [
+        {
+          "atom": 0,
+          "assignment": "?"
+        }
+      ],
+      "center_outside": [
+        {
+          "atom": 0,
+          "assignment": "R"
+        }
+      ],
+      "coincident": [
+        {
+          "atom": 0,
+          "assignment": "?"
+        }
+      ],
+      "uncertain_orientation": [
+        {
+          "atom": 0,
+          "assignment": "S"
+        }
+      ]
+    }
+  },
+  "inference": {
+    "new_untrained_model_commit": "ac13c5525f5fd130",
+    "config": {
+      "in_dim": 15,
+      "hidden_dim": 32,
+      "num_classes": 2,
+      "num_layers": 2
+    },
+    "seed": 123,
+    "trained": false,
+    "source_logits": [
+      -0.037861913442611694,
+      -0.16161605715751648
+    ],
+    "mirror_logits": [
+      -0.05011962354183197,
+      -0.18773214519023895
+    ],
+    "distinct_inputs_do_not_guarantee_distinct_predictions": true,
+    "zero_weight_negative_control_outputs_equal": true,
+    "environment": {
+      "python": "3.13.3 (v3.13.3:6280bb54784, Apr  8 2025, 10:47:54) [Clang 15.0.0 (clang-1500.3.9.4)]",
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "machine": "arm64",
+      "torch": "2.9.1",
+      "numpy": "2.3.4",
+      "build": "PyTorch built with:\n  - GCC 4.2\n  - C++ Version: 201703\n  - clang 15.0.0\n  - OpenMP 201811\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: DEFAULT\n  - Build settings: BLAS_INFO=accelerate, BUILD_TYPE=Release, COMMIT_SHA=5811a8d7da873dd699ff6687092c225caffcf1bb, CXX_COMPILER=/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_PYTORCH_QNNPACK -DAT_BUILD_ARM_VEC256_WITH_SLEEF -DUSE_XNNPACK -DUSE_PYTORCH_METAL_EXPORT -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -DUSE_COREML_DELEGATE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=braced-scalar-init -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wvla-extension -Wsuggest-override -Wnewline-eof -Winconsistent-missing-override -Winconsistent-missing-destructor-override -Wno-pass-failed -Wno-error=old-style-cast -Wconstant-conversion -Qunused-arguments -faligned-new -fno-math-errno -fno-trapping-math -Werror=format -DUSE_MPS -Wno-missing-braces, LAPACK_INFO=accelerate, TORCH_VERSION=2.9.1, USE_CUDA=OFF, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_EIGEN_FOR_BLAS=ON, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=OFF, USE_MKLDNN=OFF, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n",
+      "threads": 1,
+      "interop_threads": 12,
+      "deterministic": true,
+      "device": "cpu",
+      "dtype": "float32",
+      "cpu_capability": "DEFAULT",
+      "processor": "arm",
+      "byteorder": "little",
+      "runtime_environment": {},
+      "mkldnn": true,
+      "mkldnn_deterministic": false,
+      "matmul_precision": "highest"
+    }
+  },
+  "manual_review_required": true,
+  "prediction_reuse_authorized": false,
+  "numerical_replay_reduction_authorized": false,
+  "legacy_weights_migrated": false,
+  "biological_or_toxicological_accuracy_validated": false,
+  "limitations": [
+    "Only neutral five-atom C(H)(F)(Cl)Br with explicit H and geometry witness",
+    "No general recursive CIP, E/Z, isotope, multi-center, conformer or receptor model",
+    "Coordinate uncertainty bound is an explicit upstream assertion, not a measured calibration",
+    "Legacy 13D path remains intentionally unchanged and stereo-blind",
+    "New 15D inputs are not admitted to existing prediction-cache certification"
+  ]
+}
