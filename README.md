@@ -183,8 +183,8 @@ and inference remain available and unchanged.
 
 Structural isomorphism does not establish identical toxicity, solubility, or
 other molecular behavior. Equal toy projection/probe responses do not establish
-it either. No prediction cache is implemented. Structural evidence alone never authorizes
-reuse; the computational verifier below is separate. A reuse policy must validate endpoint/context, complete molecular-state
+it either. The narrowly scoped experimental result store described below does
+not accept structural evidence alone as authorization for reuse; the computational verifier below is separate. A reuse policy must validate endpoint/context, complete molecular-state
 representation, projection definition, model commit, preprocessing version,
 randomness, and the scope/provenance of the supporting evidence.
 
@@ -205,7 +205,9 @@ benchmark loading, or prepared-artifact lookup.
   those explicit atoms, charges, and bonds; no tautomer or protonation-state
   normalization is inferred.
 - Stereochemistry is either `unknown` or caller-declared `not_applicable`.
-  Specified stereochemistry and isotopes remain unsupported.
+  Specified stereochemistry and isotopes remain unsupported **in schema 1**.
+  The separate opt-in schema-3/input path below adds one validated tetrahedral profile,
+  without upgrading existing registry or prediction-cache permissions.
 - Optional conformational, environment, interaction/induced-fit, and temporal
   state references identify externally described states. They do not contain
   generated coordinates, dynamics, probability distributions, or validation.
@@ -1631,6 +1633,969 @@ semantics, authenticated provenance where required, any separately specified
 approximate/numerical observable contracts, implementation-level verification,
 and domain-specific physical validation. Establish those contracts before
 connecting 3D observables to projection or prediction-reuse policies.
+
+### Bounded finite-group symmetry during construction
+
+**Not a Contribution under Apache License 2.0; proprietary to this session.**
+This experimental layer implements finite site actions and candidate pruning,
+not chemical behavioral equivalence, prediction authorization or a new GNN.
+The reference motivating the counting machinery is G. Pólya and R. C. Read,
+[*Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds* (1987)](https://link.springer.com/book/10.1007/978-1-4612-4664-0).
+The following restricted implementation includes its own arguments and exact
+checks; it does not implement every method in that volume.
+
+#### Finite-group core and mathematical guarantees
+
+`finite_group.py` provides immutable permutations, exact finite-group closure
+and inverse checking, generator closure, orbits, stabilizers, orbit–stabilizer,
+explicit pointwise witness checking, Burnside fixed-point counts and rational
+cycle indices. Limits are **12 sites, 256 group elements, 4,096 explicitly
+enumerated configurations**. Counting can succeed when explicit enumeration
+exceeds its separate budget. This is an explicit small-group implementation,
+not Schreier–Sims, automatic large-group discovery or a factorial graph
+canonicalizer in routine inference.
+
+**Convention:** `Permutation.images[old] = new`, as for existing graph-isomorphism
+witnesses. `p.then(q)` means apply `p`, then `q`. The old grammar's
+`ReindexMap.permutation[new] = old` uses the inverse convention; do not pass one
+array as the other without inversion.
+
+Let `G` act on a finite invariant configuration domain `X`. The map from cosets
+of `Stab(x)` to `Orb(x)`, sending `g Stab(x)` to `g.x`, is a bijection. Therefore
+
+```text
+|G| = |Orb(x)| |Stab(x)|.
+```
+
+Double-count the pairs `(g,x)` satisfying `g.x=x`. On each orbit the sum of
+stabilizer orders is `|G|`, giving Burnside's lemma:
+
+```text
+|X/G| = (1/|G|) sum_g |Fix_X(g)|.
+```
+
+The explicit Burnside implementation checks domain invariance, rather than
+assuming an arbitrary filtered subset is closed under the action. For a
+permutation with `c_l(g)` cycles of length `l`, a fixed coloring is constant on
+each cycle. Hence the cycle index and fixed-inventory substitution are
+
+```text
+Z_G(a_1,...,a_n) = (1/|G|) sum_g product_l a_l**c_l(g)
+a_l <- sum_color x_color**l.
+```
+
+The coefficient of `product_color x_color**inventory[color]` counts the desired
+orbits. The code computes it by bounded polynomial dynamic programming using
+exact `Fraction` coefficients, not floating-point averages. Substituting every
+`a_l=q` counts unrestricted `q`-colorings. The cycle-color argument also proves
+the weighted substitution; see the [Pólya theorem summary](https://en.wikipedia.org/wiki/P%C3%B3lya_enumeration_theorem).
+These are mathematical arguments backed by independent finite checks, not a
+formal machine-verified proof of Python or its arithmetic runtime.
+
+#### Typed chemical and spatial boundaries
+
+`chemical_symmetry.py` distinguishes:
+
+1. **Abstract permutations** of sites, with no chemical authority.
+2. **Scaffold automorphisms**, independently checked against every supported
+   atom attribute and every labeled bond. The group acts on decoration
+   assignments; only a coloring's stabilizer fixes that decorated molecule.
+3. **Spatial transformations**, requiring a separate spatial realization.
+   Graph automorphisms alone never establish physically admissible motion.
+
+A `SiteAction` binds the scaffold, site indices, palette, group, action version,
+and explicit constraint mode. Supported oriented constraints are limited to
+an **ideal regular central tetrahedron**. Its integer vertices are
+`(1,1,1), (1,-1,-1), (-1,1,-1), (-1,-1,1)`. For each even vertex permutation,
+`R = (1/4) sum_i v_p(i) v_i^T` is checked to map all vertices correctly and to
+be a proper rotation with exact rational arithmetic. Odd permutations are
+rejected under that oriented contract. This proves a fact about this ideal
+geometry, not molecular conformational accessibility or ligand dynamics.
+
+For four distinct ligands the `S4` action is free on 24 assignments, giving
+one unoriented constitutional class. Its even subgroup `A4` has order 12 and
+gives two orientation sectors. An odd permutation exchanges sectors and
+cannot be used to collapse them. If a ligand repeats, its transposition is an
+odd stabilizer; the `S4` orbit then does not split into two `A4` orbits.
+**No CIP/R/S assignment is implemented.** These sectors are explicit typed
+research metadata, not stereochemistry silently inserted into schema 1.
+
+The original molecular schema still rejects specified stereo/isotope fields.
+The CHON and benzene experiments enumerate **constitutional templates**, not
+all chemical stereoisomers. Unknown stereo is unresolved, not proof of
+achirality. Such templates must not stand in for distinct stereoisomers in a
+future physical evaluation. Unsupported stereo input fails closed.
+
+#### Independently checked examples
+
+| Workload | Raw site assignments | Verified group | Group orbits | Graph-only classes |
+|---|---:|---:|---:|---:|
+| Identical dichlorobenzene substitutions | 15 | `D6`, order 12 | 3 | 3 |
+| Four distinct tetrahedral ligands, unoriented | 24 | `S4`, order 24 | 1 | 1 |
+| Same ligands, ideal oriented contract | 24 | `A4`, order 12 | 2 | 1 |
+| CHON C4 path with two OH groups | 6 | path reversal, order 2 | 4 | 4 |
+| CHON C8 path with four OH groups | 70 | path reversal, order 2 | 38 | 38 |
+
+For benzene, the three orbits are **ortho/meta/para**, determined by cyclic
+site separation 1/2/3. Their sizes are 6/6/3 and stabilizers have orders 2/2/4.
+The uniformly aromatic ring's cycle index is
+
+```text
+Z_D6 = (a1^6 + 2 a6 + 2 a3^2 + 4 a2^3 + 3 a1^2 a2^2)/12.
+```
+
+For CHON paths, reversal fixes two-of-four assignments in 2 cases and
+four-of-eight assignments in 6 cases. Thus `(6+2)/2=4` and `(70+6)/2=38`,
+independently of the implementation's orbit search. CHON molecules are made
+through the **existing Atom/Join/Cap Pure Variant grammar**. The benzene ring
+and halogen tetrahedron are explicit structural fixtures outside its acyclic
+CHON profile; the grammar was not silently expanded to support them.
+Each CHON path permits at most one terminal OH group per carbon. These are
+counts for the fixed scaffold/decoration inventory, not all constitutional
+isomers sharing the resulting gross formula.
+
+All examples compare explicit partitions, Burnside counts, Pólya coefficients
+and existing exact graph search where semantics match. The oriented example
+also regression-tests the intentional mismatch: graph-only equality would
+incorrectly collapse its two typed orientation sectors.
+
+#### Grammar prototype, witnesses and persisted evidence
+
+`plan_orbits(problem)` enumerates cheap fixed-inventory site strings, selects
+lexicographically minimal orbit representatives and retains a group witness
+for **every** discarded assignment. It does not construct discarded molecular
+graphs. `construct_representatives(problem)` constructs one molecular state per
+orbit and then runs the existing WL-indexed exact structural fallback among
+those representatives. A verified subgroup can be incomplete: different
+orbits are **not** proof of different constitutional structures. An identity-
+only C4 action yields six orbits but exact fallback still finds four classes.
+WL matches/collisions are never accepted as equivalence evidence.
+
+For each restricted production, a scaffold automorphism lifts to an explicit
+atom map: core sites follow the permutation, attached decorations follow their
+core, and identical capping hydrogens are matched by local index. A core
+automorphism preserves heavy-atom incidence, hence remaining neutral valence
+and the number of H caps. This explains the construction's equivariance:
+construction need not be invertible to carry an input symmetry to an output
+bijection. Every accepted lift is nevertheless checked against the complete
+actual atom/bond graph. **Joining and capping are not group elements.**
+
+`compatible_product` explores composition on named abstract sites. Disjoint
+sites give a direct product. With shared sites it restricts to overlap-set
+stabilizers and pairs agreeing on every shared image (a fiber-product
+condition), rather than assigning two independent images to one atom.
+The resulting abstract group must be rechecked on any combined molecular
+scaffold; the code does not automatically transport groups across arbitrary
+joins, shared chemical graphs or alternate construction recipes.
+
+A separate concrete `ethane_graph_action()` probe constructs ethane through
+Join/Cap and checks the 72-element graph group `(S3 x S3) semidirect C2`:
+independent permutations of each carbon's three H, plus exchange of the two
+carbon/H blocks. The independently known order is `2*(3!)^2=72`. This is a
+checked post-construction example, not automatic group propagation, an inverse
+of Join/Cap, or a claim that ethane has 72 physical spatial symmetries. Reusing
+an AST fragment in the existing grammar creates disjoint copies, not shared
+chemical atom identity; actual shared sites require explicit compatibility.
+
+Overlapping ontology taxonomies are checked through the existing union-of-DAG
+validator. Symmetry may be restricted to preserve each site's full membership
+closure. Conflicting shared declarations and dependency cycles fail closed;
+discovery-only taxonomy colors ensure exact fallback also preserves these
+constraints. They are curated logical constraints, not inferred chemical
+properties, and are never appended to GNN inputs.
+
+`symmetry_evidence.py` persists versioned, immutable `SymmetryRecord` envelopes.
+They contain the complete problem/scaffold, group elements, constraints,
+canonical representatives, full states, representative CHON derivations,
+complete coverage, explicit site permutations and full atom maps. Definition,
+checker and grammar digests are bound to the record. Loading a checksum is
+**not** verification. The independent checker:
+
+- reconstructs every production from a separate small kernel;
+- replays existing grammar derivations without calling the producer;
+- checks coverage, canonicality, group membership, every atom/bond witness,
+  Burnside counts, Pólya counts and exact-search fallback;
+- rejects tampering, missing members, stale versions/definitions, invalid
+  stereo contracts and forged maps, even with recomputed checksums.
+
+This conservative audit **does reconstruct all orbit members offline**. Its
+cost is reported separately; no claim is made that all construction work has
+already been eliminated from certification. SHA-256 binds content/detects
+corruption but does not authenticate an author. The trusted local Python
+checker/runtime and dependencies remain part of the trust boundary.
+
+```bash
+# From the repository root:
+PYTHONPATH=gnn python3 -m functor_gnn.symmetry_benchmark
+```
+
+```python
+from functor_gnn.symmetry_evidence import load_verified_symmetry
+proof = load_verified_symmetry("gnn/symmetry_evidence/chon_c4_oh2.v1.json")
+assert proof.group_orbits == proof.structural_contract_classes == 4
+assert not proof.prediction_reuse_authorized
+```
+
+Replayable benzene and oriented-tetrahedron examples are alongside that file.
+The GNN, commit/projection/context guards, certified result store, and existing
+**eight-forward numerical certification are unchanged**. Symmetry evidence is
+not admitted as prediction-cache evidence.
+
+#### Measured generation, discovery and verification costs
+
+[`gnn/benchmarks/chemical_symmetry.json`](gnn/benchmarks/chemical_symmetry.json)
+records three warm median samples on CPython 3.13.3, macOS arm64, PyTorch 2.9.1,
+8 intra-op/12 inter-op threads. Each strategy receives the same complete
+configuration domain and must produce the **same partition**, not merely the
+same total count. Common template/group setup is reported separately.
+
+| Workload | Graphs generated: linear / WL / symmetry | Exact isomorphism searches: linear / WL / symmetry | Generation + discovery ms: linear / WL / symmetry |
+|---|---:|---:|---:|
+| Benzene dichloro | 15 / 15 / 3 | 24 / 12 / 0 | 13.327 / 13.701 / 2.305 |
+| Tetrahedron S4 | 24 / 24 / 1 | 23 / 23 / 0 | 8.565 / 9.431 / 1.297 |
+| Tetrahedron A4 | 24 / 24 / 2 | 22 / 22 / 0 | 7.912 / 9.423 / 1.151 |
+| CHON C4 OH2 | 6 / 6 / 4 | 9 / 2 / 0 | 10.477 / 9.560 / 5.858 |
+| CHON C8 OH4 | 70 / 70 / 38 | 1,268 / 32 / 0 | 959.636 / 264.405 / 115.908 |
+
+Zero searches in these symmetry cases does **not** mean zero exact evidence:
+site witnesses are checked during planning, and independent offline auditing
+checks 15/24/24/6/70 full atom maps respectively. A different template or an
+incomplete group can require fallback searches.
+
+For C8 OH4, counting alone took **0.043 ms**; explicit Burnside counting took
+0.166 ms; orbit planning without molecules took 1.317 ms; constructing just
+the 38 representatives took 80.288 ms. Counting is not a generation algorithm:
+this implementation still enumerates all 70 cheap site strings. Site witness
+checks alone took 0.670 ms, and full lifted graph checks on prebuilt molecules
+15.422 ms. Explicit group validation cost 0.012 ms, full action/problem checking
+0.417 ms. These measurements are separate probes, not additive decomposition
+of one timed call.
+
+The C8 generation/discovery path was **8.28x faster than linear exact** and
+**2.28x faster than WL-indexed discovery**. Its Python-traced peak allocation
+was 1.089 MB versus 2.145/2.154 MB, with additional simultaneously live graph
+tensors of 0.743 MB versus 1.369 MB. Memory probes run separately from timing;
+`tracemalloc` does not include total native allocations or process RSS. These
+figures are not a complete process-memory bound.
+
+Full C8 persisted record construction took **475.242 ms**, with independent
+offline verification **553.523 ms** (1.960 MB payload). Thus this audited
+first-use path is **not faster than WL discovery**: its roughly 1.029 s total
+is about 3.9 times the 0.264 s WL baseline, before persistence I/O or any
+numerical certification. Generation-only reductions must not be advertised as
+end-to-end certification or molecular-evaluation speedups. Smaller cases and
+all overhead/memory measurements are in the JSON report. No expensive
+biological evaluation or prediction-cache hit is simulated here.
+
+**Established:** finite-action orbit counts, explicit graph-preserving lifts
+for checked records, ideal A4 orientation separation and the measured bounded
+candidate-generation reductions. **Engineering optimizations:** lexicographic
+site filtering, fewer graph constructions, WL candidate indexing and symbolic
+atom-map construction. **Remaining hypotheses/obligations:** efficient
+canonical augmentation without enumerating all strings, automatic complete
+automorphism discovery, general equivariance across arbitrary Pure Variant
+compositions/shared chemistry, safe stereo-aware construction beyond this
+ideal local model, and any reduction of offline reconstruction/numerical
+certification. None is enabled by the current evidence.
+
+The measurements justify retaining the small typed adapter, not yet expanding
+to a general group-theory engine. Next work should profile reusable template
+validation and establish independently reviewable per-production equivariance
+contracts before attempting to remove the conservative offline reconstruction.
+
+Validation after this integration: `python3 -m pytest -q` passed **593 tests in
+27.20 s**, preserving all 482 baseline tests and adding 111 tests. Coverage
+includes independent counts, ortho/meta/para separation, oriented-sector
+preservation, graph attributes, incomplete groups, fingerprint collisions,
+overlapping taxonomies/cycles, noninvertible constructions, corrupted/forged
+evidence, explicit atom maps, version invalidation and concurrent persistence.
+
+### Opt-in compositional group-action certificates
+
+**Not a Contribution under Apache License 2.0; proprietary to this session.**
+`compositional_symmetry.py` adds an independent, versioned structural transport
+checker and an opt-in audit of the **same persisted symmetry records** used by
+the full auditor. `symmetry_evidence.verify_symmetry_record` is unchanged.
+No GNN, preprocessing, prediction-cache policy, or eight-forward numerical
+verification is changed. A structural member-reconstruction shortcut is not a
+numerical or biological reuse authorization.
+
+#### Restricted theorem and sufficient conditions
+
+The permitted Pure Variant composition is the existing normal form:
+
+1. Construct a neutral, single-bonded carbon path of length 2..8 with Atom/Join.
+2. At each independently selected site, join one **fresh terminal O** through
+   a single bond, or attach no O. There is at most one O decoration per carbon.
+3. Apply the existing deterministic neutral-valence H-capping operation.
+
+The action must preserve the full labeled scaffold and declared site taxonomy
+closures. All sites use the same palette and the domain has a fixed inventory.
+There are no shared gadget atoms, inter-gadget bonds, arbitrary port choices,
+nonuniform valences, reactions or unspecified new transformation functions.
+For carbon site `i`, let `d_i` be its scaffold degree and `b_i` indicate an OH
+decoration. Then the final local roles are
+
+```text
+core carbon C_i
+optional oxygen O_i, with edge C_i--O_i
+hydrogens H_(core,i,k),       0 <= k < 4 - d_i - b_i
+hydrogen  H_(decoration,i,0)  if b_i = 1, attached to O_i.
+```
+
+The checker verifies these integer multiplicities and all labels/bond types
+for **every site/color case**, including colors unused by the current
+inventory. A scaffold automorphism preserves `d_i`; moving the coloring with
+the site permutation preserves `b_i`. Thus the same local roles exist at the
+image site, and mapping each role to its corresponding image is a bijection
+preserving every atom label and every edge label. Core edges are preserved by
+the scaffold check, and every remaining edge belongs to exactly one independent
+local gadget. This proves equivariance through the permitted terminal joins
+and capping. Construction need not be invertible: this is a statement about
+its input/output correspondence, not an inverse chemical operation.
+The whole selected-site set is transported, possibly changing the order of
+independent terminal joins. The scaffold group need not stabilize an
+intermediate recipe prefix, or a fixed decorated molecule: its stabilizer is
+generally smaller. The certificate proves equivariance of the final
+normal-form family, not an unchanged group action on every fixed AST prefix.
+
+Two existing **fixture** families are also supported as exhaustive controls:
+benzene's uniformly aromatic ring with one H/Cl leaf per site, and the central
+tetrahedron with H/F/Cl/Br site labels. They are not newly admitted CHON grammar
+productions. The tetrahedral oriented contract permits only even generators
+with independently checked proper realizations on the ideal regular
+vertices. It still does not implement general chemical stereochemistry/CIP.
+Specified unsupported stereo, coordinates or isotope attributes are not dropped.
+
+#### Generators, relations and coherent transport
+
+A certificate includes concrete permutation generators, a generator word for
+every declared group element, inverse indices and a complete generator
+transition table. For each member `g` and generator `s`, the checker validates
+`g*s=h`, equivalently the relation `w_g s w_h^-1=e`. Every word must evaluate to
+the claimed concrete bijection and reach the same transition-table endpoint.
+Words are read left-to-right using the existing `then` convention: `g*s` here
+applies `g` first and `s` next (old atom/site index to new index).
+Consequently every declared element is generated, and closure under generators
+implies closure under all declared words/elements. Distinct concrete
+permutations prevent an unsupported group-order/faithfulness claim.
+
+**True relators alone are insufficient.** For example, identity-only generators
+can satisfy `g*1=g` for every listed permutation without generating those
+permutations; the required reachability checks reject this. These certificates
+are finite transition proofs in an explicit permutation representation, not a
+solver for arbitrary finitely presented groups. The old complete finite-group
+and scaffold validators are retained as additional safeguards; this prototype
+does not claim an asymptotic group-validation improvement.
+
+For a coloring `x`, define the role lift
+
+```text
+L_g(x): (kind, i, local_index) -> (kind, g(i), local_index).
+L_q(p.x) composed with L_p(x) = L_(q composed with p)(x).
+```
+
+The second identity holds pointwise on roles. Therefore all relations holding
+on sites also hold on the constructed graphs, including local H roles.
+Importantly, these are **coloring-dependent maps between graph fibers**: atom
+indices of the optional O and H blocks depend on the coloring. The argument
+does not assume one coloring-independent atom permutation or check relators
+on only one convenient molecule. It also does not assert that Join/Cap are
+group elements or transport groups through arbitrary/shared fragment joins.
+
+#### Proof obligations and what the machine checks
+
+| Obligation | Independent check / retained guard |
+|---|---|
+| Correct generated finite group | Concrete bijections, generator membership, complete words/transitions/inverse equations; legacy full closure validation also retained |
+| Atom/bond labels and connectivity | Complete generator scaffold bijections plus exact local-case tables and the role-edge argument above |
+| Applicable constraints | Whitelisted scaffold/palette/mode, integer neutral valence, disjoint terminal gadgets, ontology union/dependency validation, membership preservation and ideal tetrahedral parity |
+| Correct compositional transport | Fixed versioned role schema; every site/color/generator compatibility check; coherent lift identity above |
+| Correct/complete representatives | Validate every cheap coloring, uniqueness and multinomial domain cardinality; independent generator BFS and lexicographic roots; Burnside/Pólya cross-checks |
+| Actual persisted state/provenance | The original independent representative reconstruction and all CHON derivation replay are retained unchanged |
+| Actual orbit evidence | Every coverage entry, canonical target, group witness and full explicit atom map is checked against the certified induced lift |
+| Incomplete symmetry information | Existing WL-indexed exact structural fallback among representatives remains mandatory |
+
+The formal mathematical argument is distinct from software assurance.
+**Machine-checked here** means exact finite equalities and proof hypotheses
+checked by the Python kernel, plus exhaustive regression tests; it does not
+mean a Lean/Coq proof of the implementation. Assumptions include trusted Python,
+integer/Fraction/JSON behavior, immutable data, and the reviewed, source-pinned
+Pure Variant/normal-form implementation matching the graph specification.
+The tests independently check all **508 CHON assignments** across lengths 2..8
+and every fixed inventory against actual constructed graph witnesses, and
+exhaustively check small benzene/tetrahedral actions and lifted composition.
+They strengthen confidence in the implementation bridge but do not constitute
+a general proof for future grammar operations or software versions.
+
+#### Bound record audit and repeated use
+
+`verify_transport_certificate` creates factory-only immutable evidence only
+after the conditions pass. The record auditor then retains every representative
+state and derivation check, but replaces each covered member's explicit graph
+reconstruction with the certified algebraic atom map. The old records contain
+implicit normal-form members described by their colorings, not arbitrary
+submitted member graphs: the shortcut must not be applied to external graphs
+merely because their labels resemble a supported input.
+
+```python
+from functor_gnn.compositional_symmetry import (
+    TransportCertificate, verify_transport_certificate,
+    audit_with_transport, inspect_audit,
+)
+from functor_gnn.symmetry_evidence import SymmetryRecord
+
+transport = verify_transport_certificate(TransportCertificate.load(
+    "gnn/compositional_evidence/chon_c4_oh2.v1.json"))
+record = SymmetryRecord.load("gnn/symmetry_evidence/chon_c4_oh2.v1.json")
+receipt = audit_with_transport(record, transport)
+assert receipt.member_reconstructions == 0
+assert not receipt.prediction_reuse_authorized
+inspect_audit(receipt, record)  # Reuse of an existing audit receipt, NOT a fresh audit.
+```
+
+Use `PYTHONPATH=gnn` from the repository root. Paired benzene and A4 certificates
+are also supplied. The certificate is **additional** evidence; it does not
+replace the original record or its representative derivation provenance.
+
+Repeated inspection requires a genuine process-local receipt, live version/code
+bindings and full equality of the immutable record bytes. A matching hash alone
+is not accepted. The receipt retains a reference to the original JSON string
+(no duplicate payload copy, but its lifetime is extended). Identical string
+objects provide the common fast path; separately parsed equal strings require
+a full byte comparison. New/changed records require a fresh audit. A template
+plan inspection likewise requires the exact bound problem, including inventory,
+group, annotations and constraints; it cannot silently change context.
+
+Definitions bind both new and legacy checker/grammar sources. Stale versions,
+edited sources, missing coverage/relations, forged maps, changed contexts,
+invalid ontology dependencies and incorrect local constraints fail closed.
+SHA-256 envelopes and process-local seals are not authenticated authorship or
+a sandbox against malicious in-process Python/dependencies. No serialized
+`verified` flag, declared policy or structural similarity authorizes a shortcut.
+
+#### Measured costs on the same records
+
+Run `PYTHONPATH=gnn python3 -m functor_gnn.compositional_benchmark`.
+[`gnn/benchmarks/compositional_symmetry.json`](gnn/benchmarks/compositional_symmetry.json)
+records three warm median samples on CPython 3.13.3, macOS arm64 and PyTorch
+2.9.1 (8 intra-op/12 inter-op threads). Actual identical legacy records are
+used by both auditors, with all representative replay and exact fallback kept.
+Timing and memory probes run separately. Columns below are milliseconds:
+
+| Workload | Common record construction | Extra certificate construction | Template certificate check | Full audit | Fresh compositional audit incl. template check | Fresh-audit speedup |
+|---|---:|---:|---:|---:|---:|---:|
+| Benzene dichloro | 4.013 | 1.811 | 2.506 | 10.409 | 7.228 | 1.44x |
+| Tetrahedral S4 | 2.895 | 2.386 | 3.481 | 7.473 | 6.343 | 1.18x |
+| Tetrahedral A4 | 2.574 | 1.749 | 3.537 | 7.755 | 6.549 | 1.18x |
+| CHON C4 OH2 | 21.289 | 1.207 | 1.452 | 26.871 | 24.134 | 1.11x |
+| CHON C8 OH4 | 447.691 | 2.583 | 2.484 | 533.632 | 447.271 | 1.19x |
+
+For C8 OH4, checking the bound record with an already verified template took
+439.192 ms. There are 38 representative checks/derivation replays in **both**
+paths; the full auditor additionally reconstructs all 70 covered members, while
+the compositional path checks 70 algebraic atom maps instead. These are counts
+of independent expected-root reconstructions, not total `MolecularState`/tensor
+allocations: input loading and derivation-step allocations remain additional.
+The generator proof has one generator and two transition relations, with 16
+local site/color cases; the other cases' counts are in the JSON report.
+
+C8 repeated same-record receipt inspection took **0.495 ms**, inspection of
+separately allocated but equal record bytes **0.542 ms**, and template plan
+inspection **0.535 ms**. Changed-record rejection took 0.467 ms. These are
+reuse of an already checked immutable mathematical receipt, not repeated fresh
+independent audits, molecular result retrieval or prediction-cache hits.
+
+The complete legacy record is 1,959,638 payload bytes; its additional transport
+certificate is 5,419 bytes. Python-traced fresh audit peaks were **16.625 MB
+full versus 16.530 MB compositional**: there is no major memory reduction.
+Template checking alone peaked at 0.119 MB, but has a smaller claim and must not
+be compared as if it audited the whole record. Record construction peaked at
+33.221 MB; extra certificate construction at 0.105 MB. `tracemalloc` excludes
+total native allocations, process RSS and pre-existing immutable record/proof
+storage. C4's compositional peak was slightly higher than the full audit's;
+no uniform memory improvement is claimed.
+
+Using sums of separately measured median components, the estimated C8 first-use
+speedup including common record and extra certificate construction is **1.09x**.
+The corresponding S4/A4 estimates are **0.89x/0.95x**, i.e. first use regresses
+for those small controls. Separate component probes are not an additive timing
+trace of a single call. No expensive molecular evaluation is simulated, and
+these structural audit measurements make no claim about GNN/biological speedups.
+
+**Established:** coherent transport for the admitted fixed local production
+family, finite generator proof checks, complete site-orbit representatives,
+retained exact representative evidence, and measured bounded audit savings.
+**Engineering optimizations:** replacing covered-member graph reconstruction
+with algebraic role maps, reusable immutable template proofs and exact-byte
+receipt inspection. **Remaining obligations:** formal verification of the
+checker/renderer bridge, general port-compatible or shared-fragment composition,
+CIP/general stereo-aware transport, scalable group checking beyond the retained
+explicit validator, and any permission to reduce representative provenance or
+numerical replay. None of those broader reductions is authorized.
+
+The modest gain supports keeping this path opt-in for the whitelist, rather
+than extending it automatically to the full grammar. Representative replay
+and JSON/provenance processing are now the main costs to profile; removing
+them would require separate evidence and proof obligations.
+
+Validation after this addition: `python3 -m pytest -q` passed **677 tests in
+32.92 s**, preserving all 593 baseline tests and adding 84 regression/adversarial
+tests. Coverage includes all 508 bounded CHON inputs against both the existing
+grammar and independent full-audit construction kernel, exhaustive small
+benzene/tetrahedral lifts and composition, insufficient true relators, forged
+maps/local cases, incomplete domains, missing coverage, source/version/context
+invalidation, concurrent persistence and full-byte receipt binding even under
+a simulated matching hash. `git diff --check` also passed.
+
+### Accuracy preservation: context, distinctions and error propagation
+
+**Not a Contribution under Apache License 2.0; proprietary to this session.**
+This accuracy-focused research layer changes **no GNN equations, feature
+projections, prediction-cache permissions or numerical replay requirements**.
+It measures correctness of scoped equivalence statements and numerical
+preservation on controlled references, not predictive QSAR/toxicological accuracy.
+There are no latency, cache-hit or computational-speedup measurements here.
+
+New modules are `observable_equivalence.py`, `transformation_errors.py` and
+`accuracy_study.py`. Reproduce the versioned report with:
+
+```bash
+PYTHONPATH=gnn python3 -m functor_gnn.accuracy_study
+```
+
+The report is [`gnn/validation/projection_accuracy.v1.json`](gnn/validation/projection_accuracy.v1.json).
+[`accuracy_references.v1.json`](gnn/validation/accuracy_references.v1.json) is a
+reviewed, hash-bound reference fixture, not an experimental endpoint dataset.
+References, executable semantics, helper sources, the untrained model commit,
+full projection descriptors and the actual execution environment are recorded.
+No network access or data download is needed to rerun the study.
+
+#### Four different equivalence claims
+
+| Scope | Implemented evidence | What it does **not** establish |
+|---|---|---|
+| Structural | Exact supported atom/bond-label bijection | Specified stereochemistry, geometry, equal responses |
+| Stereochemical | Relative handedness of the explicitly typed ideal tetrahedral fixture | General CIP/R/S, E/Z, actual conformer or biological recognition |
+| Geometric | A specified exact coordinate observable and checked transformation/context obligations | General conformational/binding equivalence or invariance of every floating routine |
+| Behavioral | No positive claim supported; independent endpoint/context data are absent | A graph/group/geometry/projection certificate is never substituted for experimental validation |
+
+Scalar site-observable equality is a separate, narrower scope too. Equality of
+one inventory, projected response or distance table is not a complete molecular
+equivalence test. Schema-1 graphs with unknown stereo cannot be promoted to
+known stereochemical equality; specified unsupported stereo/isotope fields
+fail closed. A 3D wrapper is not implicitly downgraded to a structure-only
+state by the new assessment API. Search-budget exhaustion is an abstention,
+not a negative structural classification.
+
+#### Independent references and their limits
+
+[IUPAC's constitutional-isomerism entry](https://goldbook.iupac.org/terms/view/C01285)
+explicitly gives dimethyl ether/ethanol as an example. The study checks the
+actual neutral, connected C2H6O graphs and independently verifies O-C/O-H
+incidence and local valence before applying those reference labels. Recipe
+names, shared formula or common ancestry alone are not accepted. Existing
+Pure Variant constructions and independent derivation replay supply the states;
+alternate ethanol construction paths and reindexing are positive controls.
+The [chemical identity table for dichlorobenzenes](https://www.ncbi.nlm.nih.gov/books/NBK600885/table/ch4.tab1/?report=objectonly)
+supports distinct ortho/meta/para controls; their graph reference is cyclic
+substitution separation 1/2/3, not a biological endpoint.
+
+[IUPAC's enantiomer definition](https://goldbook.iupac.org/terms/view/E02069)
+distinguishes non-superposable mirror-related entities. The ideal fixture uses
+exact determinants and independent permutation inversion counts to test that
+distinction, without assigning CIP labels. Independent Gram-matrix and
+Leibniz-determinant calculations check the geometric primitives.
+
+An external experimental counterexample to universal behavioral equivalence is
+[Geithe et al. (2017), carvone receptor enantioselectivity](https://pubmed.ncbi.nlm.nih.gov/28656349/).
+Its receptor-specific functional results motivate explicit context requirements.
+Carvone is outside this grammar; no assay values are imported or assigned to
+the tetrahedral fixtures. These tests validate neither receptor binding nor
+toxicology, human-body chemistry predictions or personalized-medicine endpoints.
+
+#### Context-dependent symmetry and preservation obligations
+
+For a checked construction action `G` on the complete admitted domain `X`, and
+an explicitly implemented observable `F_c` in context `c`, the permitted group is
+
+```text
+G_(F,c) = { g in G : F_c(g.x) = F_c(x) for EVERY x in X }.
+```
+
+Identity preserves `F_c`. For two preserving elements,
+`F_c(g.(h.x)) = F_c(h.x) = F_c(x)`; substituting `g^-1.x` proves inverse closure.
+Thus this universal observable stabilizer is a subgroup. The implementation
+starts from an independently verified compositional certificate, exhaustively
+checks the admitted domain, supplies a counterexample for every excluded
+element, and independently checks finite-group closure again. Testing only
+one convenient input would not justify this guarantee.
+
+- **Tetrahedron:** inventory-only context permits all 24 `S4` elements; the
+  handedness-sensitive context admits exactly the 12 `A4` elements. There are
+  132 same-handed and 144 opposite-handed unordered pairs among 24 assignments.
+- **Benzene:** a fixed external site-occupancy observable reduces `D6` from 12
+  elements to a 2-element anchor stabilizer. The same group is independently
+  obtained by the existing overlapping-DAG ontology membership constraints.
+- **Frames/probes:** intrinsic exact squared distances are preserved by ideal
+  rigid motion, but distances to a fixed external probe require the composed
+  map to fix that probe. The checker tests `R a + t = a` exactly. A translated
+  molecule can therefore retain its internal geometry while changing the
+  external observable.
+
+The anchored tests are **active changes with the external reference fixed**,
+not mere renumbering of a joint molecular/context representation. A passive
+frame change must co-transform references too. That separate transport rule
+is not silently assumed: changed contexts, units, frames or known environment
+references are rejected/abstained, even if one scalar happens to agree.
+
+Numerical equality of the rounded target is checked separately from the ideal
+mathematical contract. Current positive rigid-observable assessments require
+independent rigid-chain replay, matching context, exact realization of the
+ideal final coordinates and exact observable equality. No tolerance or
+approximate match forces acceptance. A scalar equality outside a proven
+context subgroup is reported as accidental agreement, **not** a universal
+preservation rule. None of these results authorizes prediction reuse.
+
+#### False equivalence, false rejection and abstention
+
+A false equivalence means accepting equality against an independent negative
+reference; false rejection means answering unequal against a positive one.
+**Unsupported is neither.** Unknown scientific references and unscored claims
+are reported separately, with explicit known-reference coverage denominators.
+These are deliberately selected challenge cases, not population error rates.
+
+| Checked scope | Known reference cases | False equivalences | False rejections | Abstentions |
+|---|---:|---:|---:|---:|
+| Chemical/representation structural controls | 6 | 0 | 0 | 0 |
+| Synthetic single bond/charge attribute adversaries | 2 | 0 | 0 | 0 |
+| Ideal handedness-sensitive pairs | 276 | 0 | 0 | 0 |
+| Fixed-site observable pairs | 180 | 0 | 0 | 70 |
+
+The two attribute adversaries are graph-contract challenges, **not chemically
+validated charged/valence states**. Two additional unsupported scientific
+claims (unspecified stereo and toxicity without data) have unknown reference
+truth and are not counted as true negatives.
+
+For the fixed-site experiment, 30 transformations have the uniform guarantee,
+80 actually change the observable, and 70 outside-group cases accidentally
+agree on that input. The latter agreements are known, but the broader
+preservation obligation is unsupported: answered coverage is **110/180 =
+61.1%**, not a claim of perfect complete classification. Unsupported positives
+are exposed rather than hidden as errors or counted as successful predictions.
+
+Deliberately unsafe baselines produce the following separately reported failures:
+
+- Formula-only equality: **6 false equivalences in 8 cases**, including the
+  two synthetic attribute adversaries.
+- Literal ordered-state equality: **2 false rejections** of equivalent ethanol
+  representations/construction paths.
+- Graph-only equality applied to handedness: **144 false equivalences** in the
+  276 ideal tetrahedral pairs.
+- Unrestricted scaffold symmetry applied to the fixed site: **80 false
+  equivalences** in 180 pairs.
+- Equal mean-feature probe responses applied to ethanol/dimethyl ether: **8
+  false equivalences** across identity plus the seven registered projections.
+- Distance-only equality applied to orientation: **2 false equivalences**
+  (regular and near-planar mirror fixtures).
+- Eight-decimal distance equality: **1 false equivalence** hiding a one-ULP
+  coordinate perturbation (`2^-52` change at coordinate 1).
+
+These are counterexamples to unsafe assumptions, **not discovered prediction-
+cache permissions or regressions in the current exact authorization system**.
+
+#### Numerical error propagation, conditioning and unknown uncertainty
+
+The ledger independently replays each rigid chain, then computes exact rational
+reference points starting at the **stored binary64 input values**. It does not
+assume those values are exact experimental coordinates; unrecorded input
+quantization before that snapshot is outside the ledger too. If `x*_k` is the ideal
+reference and `xhat_k` the recorded execution, define
+
+```text
+r_k = xhat_k - (R_k xhat_(k-1) + t_k)
+e_k = xhat_k - x*_k = R_k e_(k-1) + r_k
+E_k = ||R_k||_inf E_(k-1) + ||r_k||_inf,   E_0 = 0.
+```
+
+Every actual coordinate error must be no larger than `E_k`. The residual
+includes coefficient conversion and accumulation rounding, not just the last
+arithmetic operation. Ideal proper rigid maps have Euclidean Lipschitz
+constant **1**; their infinity-norm bound may exceed 1. These norms must not be
+confused with physical expansion or a biological response gain.
+
+For a pair's ideal displacement `d`, per-atom infinity error at most `E` gives
+
+```text
+|error in squared distance| <= 4 E ||d||_1 + 12 E^2.
+```
+
+This follows by expanding `||d+delta||^2-||d||^2`, with each component of
+`delta` bounded by `2E`. The implementation checks the bound at every step
+with exact Fractions. The research ledger is bounded to 64 atoms/16 operations;
+unsupported larger analyses are rejected, not approximated.
+
+Observed challenge results:
+
+- **Zero propagation-bound violations across 21 checked steps.** Two chains
+  nevertheless violate exact actual-coordinate distance invariance: a dense
+  rational rotation repeated 16 times and a large-translation round trip.
+- The repeated-rotation coordinate error peaks at **17.36x** the first nonzero
+  error. This is accumulated numerical error relative to the exact intended
+  chain, not an expansive ideal Euclidean rigid map or model/biological error.
+- Translation by `1e16` and its inverse is an ideal identity but loses a stored
+  unit separation. Its final coordinate-error bound is 1; exact squared-distance
+  error is 1 and the conservative bound is 16.
+- An exact axis cycle preserves coordinates/distances mathematically, but the
+  diagnostic binary64 squared norm changes from `1e16` to `1e16+2` because its
+  accumulation order changes. The exact-rational observable does not change.
+- Near planarity, mirroring `z=2^-52` to `-2^-52` leaves all pairwise distances
+  identical while reversing orientation. The sign change/input-change ratio is
+  **2^52** in the chosen coordinates: a conditioning/discontinuity warning,
+  not a physical precision or biological variability estimate.
+- A separately declared analytic scalar multiplication by `2^20` amplifies a
+  known squared-distance error of 1 to 1,048,576. Its Lipschitz bound is explicit;
+  it is neither a new GNN operation nor a calibrated biological response.
+
+The conditional scalar-bound helper uses `E_next <= L E + delta`; supplied
+constants require independent justification. Unknown input bounds remain
+unknown. No independence, Gaussian error model or quadrature combination is
+assumed. **Model error, biological variability, initial measurement uncertainty
+and total scientific error remain `None`**, even when numerical error is zero.
+A small numerical discrepancy or exact repeatability cannot supply those bounds.
+
+#### What the unchanged GNN can and cannot distinguish
+
+The diagnostic uses an **untrained**, seed-123, commit-indexed `FunctorGNN` in
+a temporary store (`0a65ce21f83b21f0` on the recorded environment). No repository
+model is trained/replaced. RNG and execution settings are restored afterward.
+
+Ethanol/dimethyl ether have the same feature-channel means, atom count and
+summed degrees, so all eight tested scalar probes collide. The actual GNN
+retains adjacency and gives different logits for this pair under these weights;
+that is not evidence of calibrated chemical endpoint accuracy. For the same
+ethanol graph, all 28 pairs of tested projection contexts give different logits
+on this run. Structural identity alone therefore cannot justify transporting
+results across different feature lenses/contexts.
+
+In the **legacy 13-feature path**, mirrored coordinate fixtures have identical
+constitution tensors and logits under **all eight** projections. Coordinates/stereochemical orientation are not
+GNN inputs, so no weights or feature-only lens can recover that absent dimension.
+Any deterministic classifier on the balanced synthetic two-fixture task with
+opposite orientation labels has error at least **1/2**. This is a mathematical
+identifiability limit for that artificial task, not an estimated error rate for
+a receptor, toxicity model or real dataset. Geometric rounding errors likewise
+cannot enter this GNN through a coordinate channel it does not have; the ledger
+addresses the prospective geometric-observable pipeline instead.
+
+Three historical isomorphic-reindexing controls show legacy logit differences
+of `2.98e-8`, `1.49e-8`, `1.49e-8` on this backend, with unchanged argmaxes.
+The first aligned numerical difference is in pooling or an affine layer.
+Canonical execution has bitwise-identical logits and all traced stages for
+these controls. Cross-layer difference ratios are descriptive across
+uncalibrated layer units, not model-error bounds. Bitwise verification is kept
+exact; no inference tolerance or eight-forward reduction is introduced.
+
+#### Remaining scientific questions
+
+- Which observable-specific nuisance symmetries are supported by **independent
+  endpoint data**, and which receptor/assay/genotype/environment contexts break them?
+- Which stereochemical, protonation, conformational-ensemble and reference-frame
+  attributes must a future representation retain for the selected endpoint?
+- How should coordinate/measurement uncertainty near degeneracy be quantified,
+  and propagated through a validated geometry-to-feature map and learned model?
+- How can model bias/epistemic uncertainty and biological/assay variability be
+  estimated separately on held-out, domain-matched experimental data?
+- What additional evidence permits passive joint frame transport or more general
+  transformations without dropping scientifically relevant distinctions?
+
+No improvement in toxicological accuracy is established. The next stage should
+select one explicit endpoint and an independent stereo/geometry-aware reference
+protocol before making broader preservation or predictive claims. The subsequent
+opt-in input correction below addresses representation loss only.
+
+Validation: `python3 -m pytest -q` passed **735 tests in 42.93 s**, preserving all
+677 baseline tests and adding 58 regression/adversarial tests. The report and
+reviewed reference fixture were checked against current source bindings;
+`git diff --check` and new-module/test compilation also passed. No commits or
+pushes were made by this work.
+
+### Opt-in tetrahedral input correction (schema 3)
+
+**Not a Contribution under Apache License 2.0; proprietary to this session.**
+
+This is a narrowly scoped, separately selected representation correction, **not**
+a change to the legacy model, trained weights, GNN equations, commit-indexed
+inference, result-store authorization, or eight-forward numerical requirements.
+The legacy 13-feature CLI/training/benchmark paths remain stereo-blind; they are
+not suitable for an endpoint requiring stereochemical information. No automatic
+upgrade, downgrade, weight padding, trained stereo model, or release is supplied.
+
+#### Supported and unsupported representations
+
+`stereo_state.py` adds immutable `StereoMolecularState` schema **3**, wrapping
+schema-1 constitution and (for assignment) a complete schema-2 geometry witness.
+It records stable atom identities, an ordered list of four neighbor identities,
+orientation `+1/-1`, the versioned convention and geometry policy, source reference,
+coordinate uncertainty, geometry digest, and parent stereo lineage. Identity
+strings are lineage, not chemical labels. `unspecified` is distinct from
+`assigned`: even a supplied geometry does not silently assign unknown stereo.
+Strict serialization rejects unrecognized attributes/versions. Reindexing and
+stereo-aware canonicalization transport **all** identities, coordinates, labels,
+assignments and provenance together. Do not extract `.constitution` as a
+stereo-preserving conversion to an old model or cache.
+
+The assignable domain is deliberately just **one neutral, nonaromatic,
+single-bonded five-atom C(H)(F)(Cl)Br star with explicit H**. This reproduces the
+previous accuracy-study regression. General ligands, implicit H, symmetric ligands,
+multiple centers, charged/aromatic centers, isotopes, recursive CIP, E/Z,
+conformer perception and receptor contexts are unsupported. This is not a general
+stereochemistry toolkit; broader ligand support requires separate validation.
+
+For ordered neighbors with positions `p0,p1,p2,p3`, handedness is the sign of
+`det(p1-p0, p2-p0, p3-p0)` in the declared **right-handed Cartesian convention**.
+An odd neighbor-order change reverses this stored sign but not the physical
+assignment. The input channel uses the ID-independent ordering **Br,Cl,F,H**.
+Only for these four directly attached, distinct atoms does positive sign match
+R and negative sign S. This is not a general CIP implementation.
+
+The determinant is evaluated exactly on binary64 coordinates using rational
+arithmetic, not rounded to a tolerance. Exact interval arithmetic must exclude
+zero for a declared componentwise coordinate-error bound (in the geometry's
+length unit); the carbon must remain strictly inside the ligand tetrahedron.
+A conservative relative-volume domain restriction rejects poorly separated
+geometry; it is **not** an approximate equality rule. A zero uncertainty bound
+asserts exact supplied synthetic coordinates, not experimentally exact geometry.
+The coordinate convention, source and uncertainty are upstream assertions;
+hashes bind contents, not authenticated source/measurement evidence.
+
+Mathematically, permutations act by determinant parity; translations cancel;
+proper rotations multiply the determinant by `+1`, reflections by `-1`.
+`transport_stereo_rigid` independently verifies existing rigid-chain records,
+requires exact nominal target realization and rechecks the target assignment.
+It propagates coordinate-error bounds conservatively by each rotation's induced
+infinity norm. Rounded/foreign chains abstain; reflections fail the existing
+proper-rotation check. Neither a distance matrix nor an arbitrary S4 permutation
+is substituted for proper spatial-rotation evidence. Existing A4/proper-rotation
+certificates are reused for controls, not chemical/behavioral authorization.
+
+#### Explicit input and endpoint contract
+
+`stereo_preparation.py` provides `prepare_stereo_input`, `StereoInputRequirements`,
+`canonicalize_stereo_state`, `compare_stereo_states` and `stereo_forward`:
+
+```python
+from fractions import Fraction
+from functor_gnn.stereo_state import StereoMolecularState
+from functor_gnn.stereo_preparation import StereoInputRequirements, prepare_stereo_input
+
+# geometry is a supported explicit MolecularState3D; IDs align to its atom order.
+state = StereoMolecularState.from_geometry(
+    geometry, atom_ids, source_ref="your:coordinate-provenance",
+    coordinate_error_bound=Fraction(0),  # Only if this exact-input assertion is justified.
+)
+prepared = prepare_stereo_input(
+    state, projection,
+    requirements=StereoInputRequirements("your:stereo-required-endpoint"),
+)
+# prepared.tensors() returns fresh CPU float32 tensors with 15 features per atom.
+# No prediction-cache authorization is provided.
+```
+
+The 15 channels are the legacy 13 plus center-local **assigned mask and canonical
+orientation**. Canonical ordering uses complete, unprojected 15D labels; the selected
+projection acts **only on the first 13** afterward. A projection cannot zero,
+pad or truncate the stereo channels. Missing required assignments, unsupported
+additional endpoint dimensions, malformed projections and nonfinite preparation
+abstain. An explicitly stereo-optional endpoint can carry mask 0, never an inferred
+assignment. The 15D adapter rejects existing 13D models; a separately initialized
+`FunctorGNN(in_dim=15)` uses unchanged equations and needs its own scientific
+training/validation. Distinct inputs do **not** guarantee different outputs:
+a zero-weight negative control returns identical predictions for both enantiomers.
+
+Prepared records retain full stereo/geometry/provenance and context, versioned
+projection/endpoint bindings and source digests. Deserialization reconstructs the
+whole input independently and checks the encoded tensors/order/bindings. Fresh
+tensors prevent caller mutation from corrupting later consumers. Immutable
+records and source bindings assume a trusted Python process, not protection
+against arbitrary code execution. The stereo-aware constitutional key is
+ID/order/provenance-independent but includes handedness/status and declared state
+context. It is **not** a cache permission. A hash match is never the authority:
+`compare_stereo_states` checks complete assignments and an exact labeled graph
+bijection. Its scope is stereo-labeled constitution, not equal geometry or
+behavior in different environments. Existing schema-1 fingerprints/registry/result
+store do not accept this wrapper. Numerical replay is not reduced.
+
+#### Independent RDKit reference and observed results
+
+RDKit is **optional** and lazy-imported; core/legacy execution does not require it.
+For the independent-reference validation environment:
+
+```bash
+python3 -m pip install -r gnn/requirements-stereo-reference.txt
+PYTHONPATH=gnn python3 -m functor_gnn.stereo_validation --require-rdkit \
+  > /tmp/stereo_pipeline.v1.json
+python3 -m pytest -q
+git diff --check
+```
+
+The optional distribution is pinned to `rdkit==2026.3.1`, imported as
+`2026.03.1` on this run. Reference molecules are independently built from raw
+atoms/bonds/coordinates, with no copied local stereo tags, using RDKit
+[`AssignStereochemistryFrom3D`](https://www.rdkit.org/docs/source/rdkit.Chem.rdmolops.html)
+and [`AssignCIPLabels`](https://www.rdkit.org/docs/source/rdkit.Chem.rdCIPLabeler.html).
+Independently parsed explicit-H `@`/`@@` SMILES provide a second construction.
+Missing RDKit is explicitly reported as unvalidated; `--require-rdkit` fails on
+missing dependencies, unreviewed versions or accepted-case disagreement. Online
+reference docs may describe a newer RDKit; measured agreement is version-specific.
+
+The local report is [`gnn/validation/stereo_pipeline.v1.json`](gnn/validation/stereo_pipeline.v1.json).
+The 24 distinct labelings of four tetrahedral sites give 276 unordered pairs:
+132 equal-handed pairs and 144 opposite-handed pairs. These are finite synthetic
+reference cases, **not** an experimental molecular endpoint dataset.
+
+| Controlled measurement | Before: legacy 13D | After: opt-in 15D |
+|---|---:|---:|
+| False equivalence, per projection |144|0|
+| False rejection, per projection |0|0|
+| Correct equal-handed pairs, per projection |132|132|
+| Correct opposite-handed distinctions, per projection |0|144|
+
+The before counts mean stereo-blind **input equality interpreted as handedness
+equivalence**, not false authorizations by the existing certified prediction cache.
+
+All eight identity/registered projection contexts retain this result (the same
+pairs repeated under eight lenses, not 2208 independent chemical observations).
+All 120 atom permutations survive state serialization, stereo canonicalization,
+projection preparation and prepared-record reconstruction under all eight
+projections (**960 round trips**). All 24 neighbor-order conventions agree.
+**336/336 independent RDKit geometry checks agree**, covering atom orders of
+both mirrors, bond insertion orders, 24 site assignments, and 12 proper tetrahedral
+rotations of each mirror. Two independent SMILES controls have opposite R/S
+assignments but identical constitution-only SMILES. Seeded affine-distortion
+regressions add independent controls without claiming distance/conformer invariance.
+
+Seven reported abstentions cover symmetric ligands, planar, poorly separated,
+coincident and outside-center geometry, orientation uncertainty and unspecified
+endpoint stereo. RDKit also reports no stereocenter for the symmetric case and
+unassigned stereo for planar/thin/coincident cases. It can assign a nominal R/S
+for outside-center or uncertain geometry that this more restrictive policy
+rejects: those are documented abstentions, not accepted-case agreement or forced
+assignments. Unsupported chemical/endpoint dimensions also fail closed.
+
+This establishes information retention and the tested restricted orientation
+agreement, **not improved toxicological accuracy, general stereoisomer coverage,
+calibrated coordinate uncertainty, or biological equivalence**. No latency claims
+are made. Release review must separately consider the unchanged legacy path,
+optional-reference availability, wider chemistry/domain validation and any future
+trained endpoint model. No commits, pushes, or releases are performed here.
+
+Validation: `python3 -m pytest -q` passed **1004 tests in 133.61 s**
+(all 735 baseline tests plus 269 new regression/adversarial cases). The required
+RDKit report completed successfully and matches current source bindings.
+New-module/test compilation and `git diff --check` passed. The first full run
+found a subprocess test-path issue; it was corrected and the complete suite
+rerun successfully. Validation does not authorize release without review.
 
 ## Prepared steady-state runtime
 
