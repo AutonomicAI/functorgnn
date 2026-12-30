@@ -2766,4 +2766,7 @@ Treat numeric values above as schema examples, not benchmark claims.
 ## Legal notice
 
 This session-generated README is designated **“Not a Contribution”** under the Apache License 2.0. Repository licensing and contribution terms should be stated separately in the repository's `LICENSE` and contribution documentation.
+[![DOI]
+(https://zenodo.org/badge/DOI/10.5281/zenodo.25114316.svg
+)](https://doi.org/10.5281/zenodo.25114316)
 
